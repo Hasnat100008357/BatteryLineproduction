@@ -3,48 +3,430 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A connected lithium-ion power bank production line simulation for applied mechatronics.">
-  <title>Power Bank Production Line | Applied Mechatronics</title>
+  <meta name="description" content="Explore every stage of a simulated lithium-ion power bank production line: component inspection, assembly, thermal safety, HMI, InfluxDB, Grafana, and maintenance.">
+  <meta name="theme-color" content="#e82127">
+  <title>Inside the Battery Line | Applied Mechatronics</title>
   <style>
-    :root{--ink:#17262b;--muted:#52666b;--paper:#f3f5ef;--green:#226a57;--gold:#e4a247;--line:#c8d2cd;--white:#fff}
-    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
-    header{padding:24px max(6vw,24px);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font:600 13px/1.2 Helvetica,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
-    main{max-width:1120px;margin:auto;padding:58px 24px 80px}.eyebrow{font:700 12px Helvetica,Arial,sans-serif;color:var(--green);text-transform:uppercase}
-    h1{max-width:850px;margin:12px 0 18px;font-size:clamp(42px,7vw,82px);line-height:.98;font-weight:500;letter-spacing:-2px}
-    .intro{max-width:680px;color:var(--muted);font:18px/1.6 Helvetica,Arial,sans-serif}
-    .architecture{margin:42px 0 55px;padding:24px 18px;background:#e6ece6;border:1px solid var(--line)}.architecture svg{display:block;width:100%;height:auto;min-height:120px}
-    h2{margin:0 0 18px;font-size:30px;font-weight:500}.screens{display:grid;grid-template-columns:1fr;gap:14px}
-    figure{margin:0;border:1px solid var(--line);background:var(--white)}figure svg{width:100%;height:auto;display:block;background:#1e292e}figcaption{padding:12px 14px;font:700 12px Helvetica,Arial,sans-serif;color:var(--muted);text-transform:uppercase}
-    footer{margin-top:54px;padding-top:18px;border-top:1px solid var(--line);font:13px Helvetica,Arial,sans-serif;color:var(--muted)}
-    @media(max-width:700px){header{padding:18px 20px}main{padding:40px 20px 56px}.screens{grid-template-columns:1fr}.architecture{padding:10px 6px}.architecture svg{min-height:190px}}
+    :root {
+      color-scheme: light;
+      --red: #e82127;
+      --red-dark: #b91d23;
+      --ink: #171a20;
+      --muted: #616970;
+      --paper: #f5f5f5;
+      --white: #fff;
+      --line: #e3e4e6;
+      --soft-red: #fff0f0;
+      --green: #287a51;
+      --amber: #926000;
+      --radius: 8px;
+      --shadow: 0 12px 35px rgba(23, 26, 32, .06);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 85px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.65; }
+    a { color: var(--red-dark); }
+    a:focus-visible, button:focus-visible { outline: 3px solid #ff8a8e; outline-offset: 3px; }
+    .topline { height: 5px; background: var(--red); }
+    header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(12px); }
+    .nav { max-width: 1180px; min-height: 66px; margin: auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 850; letter-spacing: .08em; }
+    .brand-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 4px; background: var(--red); color: white; font-size: 16px; }
+    nav { display: flex; align-items: center; gap: 19px; }
+    nav a { color: #454b51; text-decoration: none; font-size: 12px; font-weight: 700; }
+    nav a:hover { color: var(--red); }
+    .hero { overflow: hidden; position: relative; background: #171a20; color: white; }
+    .hero:after { position: absolute; top: -220px; right: -120px; width: 610px; height: 610px; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; box-shadow: 0 0 0 50px rgba(255,255,255,.025), 0 0 0 100px rgba(255,255,255,.02); content: ""; pointer-events: none; }
+    .hero-inner { position: relative; z-index: 1; max-width: 1180px; margin: auto; padding: 84px 24px 70px; }
+    .eyebrow, .kicker { color: var(--red); font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .hero .eyebrow { color: #ff777b; }
+    h1 { max-width: 850px; margin: 15px 0 20px; font-size: clamp(42px, 7vw, 76px); line-height: .99; letter-spacing: -.055em; }
+    .hero-copy { max-width: 720px; margin: 0; color: #d3d5d8; font-size: 18px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .button { display: inline-flex; min-height: 43px; align-items: center; justify-content: center; padding: 0 17px; border: 1px solid transparent; border-radius: 4px; background: var(--red); color: white; text-decoration: none; font-size: 12px; font-weight: 800; }
+    .button:hover { background: #f2383e; color: white; }
+    .button.secondary { border-color: #60636a; background: transparent; color: white; }
+    .button.secondary:hover { border-color: white; }
+    .hero-note { margin: 25px 0 0; color: #aeb2b8; font-size: 12px; }
+    .wrap { max-width: 1180px; margin: auto; padding: 0 24px; }
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: -1px; border: 1px solid var(--line); background: var(--line); }
+    .fact { min-height: 91px; padding: 18px 20px; background: white; }
+    .fact strong { display: block; font-size: 21px; line-height: 1.1; }
+    .fact span { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+    section { padding: 76px 0 0; }
+    .section-head { max-width: 790px; margin-bottom: 25px; }
+    .section-head h2 { margin: 7px 0 9px; font-size: clamp(29px, 4vw, 43px); line-height: 1.1; letter-spacing: -.035em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 16px; }
+    .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); }
+    .flow-card { overflow-x: auto; padding: 20px; }
+    .flow { display: flex; min-width: 850px; align-items: stretch; gap: 9px; }
+    .flow-step { display: flex; min-width: 105px; flex: 1; flex-direction: column; justify-content: center; padding: 13px 10px; border: 1px solid var(--line); border-radius: 5px; background: #fff; text-align: center; }
+    .flow-step strong { font-size: 11px; line-height: 1.3; }
+    .flow-step span { margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .flow-step.accent { border-color: #f1b6b8; background: var(--soft-red); }
+    .flow-arrow { display: grid; min-width: 18px; place-items: center; color: var(--red); font-weight: 900; }
+    .rework-note { margin: 13px 0 0; padding: 12px 15px; border-left: 3px solid var(--red); background: var(--soft-red); color: #4a2528; font-size: 13px; }
+    .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; counter-reset: stage; }
+    .stage { position: relative; min-height: 190px; padding: 21px 22px 20px 70px; counter-increment: stage; }
+    .stage:before { position: absolute; top: 21px; left: 21px; display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: var(--red); color: white; content: counter(stage, decimal-leading-zero); font-size: 10px; font-weight: 900; }
+    .stage h3, .detail-card h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.3; }
+    .stage p, .detail-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .stage .meta { display: block; margin-top: 10px; color: var(--red-dark); font-size: 11px; font-weight: 800; }
+    .parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+    .part { min-height: 215px; padding: 20px; }
+    .part-mark { display: grid; width: 38px; height: 38px; margin-bottom: 17px; place-items: center; border-radius: 5px; background: var(--soft-red); color: var(--red-dark); font-size: 12px; font-weight: 900; }
+    .part h3 { margin: 0 0 7px; font-size: 16px; }
+    .part p { margin: 0; color: var(--muted); font-size: 12px; }
+    .part .defect { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); color: #4f555b; font-size: 11px; }
+    .callout { margin-top: 14px; padding: 17px 19px; border: 1px solid #f1c7c8; border-radius: 6px; background: var(--soft-red); color: #4a2528; font-size: 13px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .detail-card { padding: 23px; }
+    .detail-card .kicker { display: block; margin-bottom: 8px; }
+    .detail-card ul { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    .detail-card li + li { margin-top: 5px; }
+    .badge { display: inline-flex; margin: 10px 6px 0 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: 3px; color: #4c5258; font-size: 10px; font-weight: 800; }
+    .safety { display: grid; grid-template-columns: 1fr 1fr; gap: 0; overflow: hidden; }
+    .safety-main { padding: 27px; background: #171a20; color: white; }
+    .safety-main h3 { margin: 7px 0 10px; font-size: 24px; line-height: 1.15; }
+    .safety-main p { margin: 0; color: #d3d5d8; font-size: 13px; }
+    .safety-values { display: flex; gap: 12px; margin-top: 20px; }
+    .temperature { flex: 1; padding: 14px; border: 1px solid #474a50; border-radius: 5px; }
+    .temperature strong { display: block; color: #ff777b; font-size: 25px; line-height: 1.1; }
+    .temperature span { display: block; margin-top: 5px; color: #c4c6ca; font-size: 10px; font-weight: 750; text-transform: uppercase; }
+    .safety-list { padding: 25px; }
+    .safety-list h3 { margin: 0 0 10px; font-size: 16px; }
+    .safety-list ol { margin: 0; padding-left: 19px; color: var(--muted); font-size: 13px; }
+    .safety-list li + li { margin-top: 7px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: white; font-size: 12px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f0f0f0; color: #565d64; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .diagram { overflow-x: auto; padding: 22px; }
+    .architecture { display: flex; min-width: 820px; align-items: center; justify-content: center; gap: 11px; }
+    .arch-col { display: grid; flex: 1; gap: 9px; }
+    .arch-box { padding: 15px; border: 1px solid var(--line); border-radius: 5px; background: white; text-align: center; }
+    .arch-box strong { display: block; font-size: 13px; }
+    .arch-box span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .arch-box.red { border-color: #f1b6b8; background: var(--soft-red); }
+    .arch-arrow { color: var(--red); font-size: 20px; font-weight: 900; }
+    .telemetry { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+    .telemetry-item { padding: 13px; border: 1px solid var(--line); border-radius: 5px; background: white; }
+    .telemetry-item code { color: var(--red-dark); font-size: 11px; font-weight: 800; }
+    .telemetry-item span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .metric { padding: 17px; }
+    .metric h3 { margin: 0 0 6px; font-size: 13px; }
+    .metric p { margin: 0; color: var(--muted); font-size: 12px; }
+    .assets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .asset { padding: 20px; }
+    .asset .interval { display: inline-block; margin-bottom: 12px; padding: 4px 7px; border-radius: 3px; background: #f0f0f0; color: #454b51; font-size: 10px; font-weight: 850; }
+    .asset h3 { margin: 0 0 7px; font-size: 15px; }
+    .asset p { margin: 0; color: var(--muted); font-size: 12px; }
+    .commands { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .command { padding: 15px; }
+    .command strong { display: block; margin-bottom: 7px; font-size: 12px; }
+    code { font-family: "SFMono-Regular", Consolas, monospace; }
+    .command code { display: block; overflow-wrap: anywhere; color: #9e1d22; font-size: 11px; }
+    .note { color: var(--muted); font-size: 12px; }
+    .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .limit { padding: 18px; border-left: 3px solid var(--amber); }
+    .limit h3 { margin: 0 0 5px; font-size: 14px; }
+    .limit p { margin: 0; color: var(--muted); font-size: 12px; }
+    footer { margin-top: 75px; padding: 30px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 15px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    @media (max-width: 850px) {
+      nav { gap: 11px; } nav a { font-size: 11px; }
+      .parts, .metrics { grid-template-columns: repeat(2, 1fr); }
+      .assets { grid-template-columns: 1fr; }
+      .telemetry { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .nav { min-height: 58px; padding: 0 16px; } nav { display: none; }
+      .hero-inner { padding: 62px 20px 54px; }
+      .wrap { padding: 0 18px; } section { padding-top: 58px; }
+      .facts { grid-template-columns: repeat(2, 1fr); }
+      .steps, .parts, .two-col, .safety, .metrics, .commands, .limits { grid-template-columns: 1fr; }
+      .stage { min-height: 0; }
+      .safety-values { flex-direction: column; }
+      .telemetry { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
-  <header><span>Applied Mechatronics</span><span>SRH Advanced Programming</span></header>
-  <main>
-    <p class="eyebrow">Digital production line · 18650 power bank</p>
-    <h1>Lithium-Ion Power Bank Production Line</h1>
-    <p class="intro">A Python 3.9 production simulation for four core components: 18650 cell, nickel interconnect, battery-management PCB, and protective enclosure. Quality gates trace realistic defects from incoming inspection through final 2A load test.</p>
-    <p class="intro">A threaded Tkinter HMI monitors SEMI E10 machine state and spot-welder temperature, interlocks production at 35°C, and manages scheduled maintenance pauses. InfluxDB telemetry feeds a provisioned Grafana dashboard, while a Flask and SQLite CMMS tracks critical assets, parts, and work history.</p>
-    <div class="architecture" aria-label="Architecture diagram">
-      <svg viewBox="0 0 960 150" role="img" aria-labelledby="arch-title">
-        <title id="arch-title">Python HMI and backend connect to InfluxDB, Grafana, and CMMS</title>
-        <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#52666b"/></marker></defs>
-        <g font-family="Helvetica,Arial,sans-serif" text-anchor="middle">
-          <rect x="20" y="42" width="230" height="66" rx="5" fill="#226a57"/><text x="135" y="70" fill="white" font-size="16" font-weight="bold">Python HMI / Backend</text><text x="135" y="91" fill="#dcebe2" font-size="12">Simulation · Safety · Controls</text>
-          <rect x="365" y="42" width="230" height="66" rx="5" fill="#20343a"/><text x="480" y="70" fill="white" font-size="16" font-weight="bold">InfluxDB</text><text x="480" y="91" fill="#c7d7d9" font-size="12">Line A telemetry</text>
-          <rect x="710" y="12" width="220" height="52" rx="5" fill="#d99134"/><text x="820" y="43" fill="#17262b" font-size="15" font-weight="bold">Grafana</text>
-          <rect x="710" y="86" width="220" height="52" rx="5" fill="#dce6df" stroke="#226a57"/><text x="820" y="117" fill="#17262b" font-size="15" font-weight="bold">CMMS</text>
-          <path d="M250 75 H355" fill="none" stroke="#52666b" stroke-width="2" marker-end="url(#arrow)"/><path d="M595 60 C640 60 650 38 700 38" fill="none" stroke="#52666b" stroke-width="2" marker-end="url(#arrow)"/><path d="M595 91 C640 91 650 112 700 112" fill="none" stroke="#52666b" stroke-width="2" marker-end="url(#arrow)"/>
-        </g>
-      </svg>
+  <div class="topline"></div>
+  <header>
+    <div class="nav">
+      <a class="brand" href="#top"><span class="brand-mark">A</span><span>BATTERY LINE / A</span></a>
+      <nav aria-label="Page sections">
+        <a href="#process">Process</a>
+        <a href="#quality">Quality</a>
+        <a href="#safety">Safety &amp; HMI</a>
+        <a href="#data">Data</a>
+        <a href="#maintenance">Maintenance</a>
+        <a href="#run">Run it</a>
+      </nav>
     </div>
-    <section aria-labelledby="screenshots"><h2 id="screenshots">Interface Preview</h2>
-      <div class="screens">
-        <figure><svg viewBox="0 0 960 310" role="img" aria-label="Illustrated preview of production HMI and Grafana dashboard"><rect width="960" height="310" fill="#1e292e"/><rect x="20" y="20" width="450" height="268" rx="4" fill="#20272e" stroke="#506169"/><text x="42" y="50" fill="#e7edf1" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold">POWER BANK LINE / A</text><rect x="42" y="67" width="406" height="32" fill="#293942"/><text x="58" y="88" fill="#a9b5bd" font-family="Helvetica,Arial,sans-serif" font-size="12">PRODUCTIVE</text><rect x="42" y="114" width="406" height="72" fill="#1a2026"/><path d="M60 137h84m18 0h84m18 0h84m18 0h64" fill="none" stroke="#65747a" stroke-width="2"/><circle cx="86" cy="137" r="8" fill="#e5a84b"/><circle cx="188" cy="137" r="8" fill="#71b7bd"/><circle cx="290" cy="137" r="8" fill="#9b8bd4"/><circle cx="392" cy="137" r="8" fill="#73b779"/><text x="60" y="171" fill="#cfd8de" font-family="Helvetica,Arial,sans-serif" font-size="11">MAKE  →  QC  →  BIN  →  ASSEMBLY  →  SHIP</text><text x="43" y="218" fill="#cfd8de" font-family="Helvetica,Arial,sans-serif" font-size="12">ASSEMBLED</text><text x="43" y="250" fill="#fff" font-family="Helvetica,Arial,sans-serif" font-size="25" font-weight="bold">12</text><text x="190" y="218" fill="#cfd8de" font-family="Helvetica,Arial,sans-serif" font-size="12">REJECTS</text><text x="190" y="250" fill="#fff" font-family="Helvetica,Arial,sans-serif" font-size="25" font-weight="bold">2</text><text x="330" y="218" fill="#cfd8de" font-family="Helvetica,Arial,sans-serif" font-size="12">WELDER</text><text x="330" y="250" fill="#e4a247" font-family="Helvetica,Arial,sans-serif" font-size="25" font-weight="bold">28.4 C</text><rect x="490" y="20" width="450" height="268" rx="4" fill="#20272e" stroke="#506169"/><text x="514" y="50" fill="#e7edf1" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold">GRAFANA / LINE A</text><path d="M530 72v155h380M540 193l52-20 47 8 56-55 54 28 62-48 78 20" fill="none" stroke="#e4a247" stroke-width="3"/><path d="M530 116h380" stroke="#c34d46" stroke-width="2" stroke-dasharray="7 6"/><text x="542" y="109" fill="#e98d7e" font-family="Helvetica,Arial,sans-serif" font-size="11">35 C LIMIT</text><text x="530" y="250" fill="#bac6c7" font-family="Helvetica,Arial,sans-serif" font-size="12">TEMPERATURE TREND · MACHINE STATE · COUNTERS</text></svg><figcaption>Illustrated HMI and Grafana views (not live screenshots)</figcaption></figure>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">SRH Advanced Programming · Applied Mechatronics</p>
+        <h1>Inside a simulated battery production line.</h1>
+        <p class="hero-copy">Follow a four-part lithium-ion power bank from component making and inspection to spot-welded assembly, final load test, packaging, telemetry, and maintenance. This project connects a Python production model to an operator HMI and a Docker-provisioned monitoring stack.</p>
+        <div class="hero-actions">
+          <a class="button" href="#process">Explore the process</a>
+          <a class="button secondary" href="https://github.com/Hasnat100008357/BatteryLineproduction">View project repository</a>
+        </div>
+        <p class="hero-note">Educational software simulation only. It is not a battery manufacturing or safety certification system.</p>
       </div>
-    </section>
-    <footer>University project · SRH Advanced Programming — Applied Mechatronics</footer>
+    </div>
+
+    <div class="wrap">
+      <div class="facts" aria-label="Project at a glance">
+        <div class="fact"><strong>4</strong><span>Component streams</span></div>
+        <div class="fact"><strong>2 gates</strong><span>Component QC + final QC</span></div>
+        <div class="fact"><strong>35 / 26 °C</strong><span>Trip / reset temperatures</span></div>
+        <div class="fact"><strong>5 services</strong><span>Python, HMI, InfluxDB, Grafana, CMMS</span></div>
+      </div>
+
+      <section id="process">
+        <div class="section-head">
+          <p class="eyebrow">01 / End-to-end flow</p>
+          <h2>One power bank, built through explicit gates.</h2>
+          <p>The line makes one accepted part of each type as needed, buffers accepted components, consumes one of each for assembly, and only ships a finished bank if it passes final inspection.</p>
+        </div>
+        <div class="card flow-card">
+          <div class="flow" aria-label="Production sequence">
+            <div class="flow-step"><strong>Make each component</strong><span>One part at a time</span></div><div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step accent"><strong>Component QC</strong><span>Reject or accept</span></div><div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step"><strong>Accepted-part bins</strong><span>One per component</span></div><div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step accent"><strong>Spot-weld &amp; assemble</strong><span>Build power bank</span></div><div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step accent"><strong>Final 2 A test</strong><span>Pass or reject</span></div><div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step"><strong>Package &amp; ship</strong><span>Accepted banks only</span></div>
+          </div>
+          <p class="rework-note"><strong>Reject path:</strong> A failed component is logged and remade; the rejected part is not put in a bin. A failure during assembly or final inspection rejects the whole bank. Its already-consumed components are not returned to their bins.</p>
+        </div>
+
+        <div class="steps" style="margin-top:15px">
+          <article class="card stage">
+            <h3>Component making</h3>
+            <p>The maker assigns each generated component a serial such as <code>CELL-0001</code>. The line repeats making and inspection for a type until one accepted piece is available in its bin.</p>
+            <span class="meta">Output: identified component objects</span>
+          </article>
+          <article class="card stage">
+            <h3>Incoming component inspection</h3>
+            <p>Quality control applies a seeded random defect decision to each new component. Accepted items enter a per-type queue; defective items receive a reason and local timestamp, increment reject metrics, and are retried.</p>
+            <span class="meta">Modelled defect chance: 8% per component inspection</span>
+          </article>
+          <article class="card stage">
+            <h3>Buffer and kit picking</h3>
+            <p>The four accepted bins decouple making from assembly. Once a cell, nickel strip, BMS, and enclosure are available, the worker removes one of each to form the next kit.</p>
+            <span class="meta">Component streams: cell · nickel strip · BMS · enclosure</span>
+          </article>
+          <article class="card stage">
+            <h3>Spot-weld and assembly</h3>
+            <p>The assembly station assigns a power-bank serial such as <code>PB-0001</code>. A simulated cold-joint defect can mark the assembled bank defective before final inspection.</p>
+            <span class="meta">Modelled assembly defect chance: 4%</span>
+          </article>
+          <article class="card stage">
+            <h3>Final inspection and load test</h3>
+            <p>Only banks that survive assembly inspection proceed. Final inspection simulates a 2 A discharge load test; a failure rejects the bank and records the station and defect reason.</p>
+            <span class="meta">Modelled final-test defect chance: 4% for eligible banks</span>
+          </article>
+          <article class="card stage">
+            <h3>Packaging and shipping</h3>
+            <p>Passing banks are appended to the shipping list and the shipped counter is updated. The standalone command-line demo targets five shipped products by default.</p>
+            <span class="meta">Shipped count increments only for accepted finished banks</span>
+          </article>
+        </div>
+      </section>
+
+      <section id="components">
+        <div class="section-head">
+          <p class="eyebrow">02 / Product definition</p>
+          <h2>The four parts entering the kit.</h2>
+          <p>The software models traceable component types and plausible inspection outcomes. It does not contain detailed electrical, mechanical, or dimensional design specifications for a real product.</p>
+        </div>
+        <div class="parts">
+          <article class="card part"><div class="part-mark">01</div><h3>18650 cell</h3><p>Rechargeable cylindrical lithium-ion cell forming the energy-storage element in the simulated product.</p><span class="defect"><strong>Example QC findings:</strong> open-circuit voltage below 3.50 V; internal resistance above 45 mΩ.</span></article>
+          <article class="card part"><div class="part-mark">02</div><h3>Nickel interconnect</h3><p>Simulated conductive strip used to connect the cell to the rest of the assembly through spot-welded joints.</p><span class="defect"><strong>Example QC findings:</strong> surface oxidation; strip width out of tolerance.</span></article>
+          <article class="card part"><div class="part-mark">03</div><h3>Battery-management PCB</h3><p>The BMS represents protection and monitoring electronics in the modeled power-bank assembly.</p><span class="defect"><strong>Example QC findings:</strong> overcurrent protection test failure; solder bridge detected.</span></article>
+          <article class="card part"><div class="part-mark">04</div><h3>Protective enclosure</h3><p>Housing that represents the protective outer case for the simulated cell and electronic assembly.</p><span class="defect"><strong>Example QC findings:</strong> micro-crack along casing seam; dimensions out of tolerance.</span></article>
+        </div>
+      </section>
+
+      <section id="quality">
+        <div class="section-head">
+          <p class="eyebrow">03 / Quality and traceability</p>
+          <h2>Defects are named, timestamped, and counted.</h2>
+          <p>Each defect decision is synthetic. When a simulated failure occurs, the model marks the object defective, assigns a human-readable cause and local timestamp, and increments station/reject counters.</p>
+        </div>
+        <div class="two-col">
+          <article class="card detail-card">
+            <span class="kicker">Component quality gate</span>
+            <h3>Inspect before buffering</h3>
+            <p>Component QC validates that it received a component, increments its processed count, and applies an 8% random failure threshold. The defect reason is selected from the matching component-type list.</p>
+            <div><span class="badge">Voltage / resistance</span><span class="badge">Surface / dimensions</span><span class="badge">Protection / soldering</span></div>
+          </article>
+          <article class="card detail-card">
+            <span class="kicker">Finished-product gates</span>
+            <h3>Inspect assembly, then test</h3>
+            <p>Assembly has a 4% simulated cold-joint failure chance. A bank with an assembly defect skips the final test. An otherwise accepted bank faces a 4% final load-test failure chance.</p>
+            <div><span class="badge">Spot-weld: cold joint</span><span class="badge">Final QC: 2 A test</span></div>
+          </article>
+        </div>
+        <div class="callout"><strong>How to read the rates:</strong> 8%, 4%, and 4% are simulation probabilities in the source code, not measured factory yield, validated process limits, or predictions of real-world product performance. The probabilities are sampled with Python’s random module.</div>
+      </section>
+
+      <section id="safety">
+        <div class="section-head">
+          <p class="eyebrow">04 / Operator HMI and thermal interlock</p>
+          <h2>Visible controls, explicit machine states.</h2>
+          <p>The Tkinter HMI separates the UI thread from production and thermal worker threads using queues and events. It updates controls and displays from messages polled by the UI.</p>
+        </div>
+        <div class="card safety">
+          <div class="safety-main">
+            <p class="eyebrow">Simulated thermal rule</p>
+            <h3>Trip, cool, verify, then reset.</h3>
+            <p>During productive operation the model adds 0.18 °C per half-second tick. At the high limit it latches a fault and stops production. Cooling is simulated; the temperatures do not come from physical sensors.</p>
+            <div class="safety-values">
+              <div class="temperature"><strong>35.0 °C</strong><span>Overheat trip</span></div>
+              <div class="temperature"><strong>&lt; 26.0 °C</strong><span>Reset permitted below</span></div>
+            </div>
+          </div>
+          <div class="safety-list">
+            <h3>Operator sequence</h3>
+            <ol>
+              <li><strong>START</strong> runs the line unless an overheat fault is latched.</li>
+              <li><strong>STOP</strong> pauses production; thermal monitoring continues.</li>
+              <li>On overheat, the fault remains latched while modeled cooling runs.</li>
+              <li>When temperature is below 26 °C, the HMI announces that reset is available.</li>
+              <li><strong>RESET ALARM</strong> clears the fault only below that threshold; production remains stopped until START.</li>
+              <li><strong>COOLING BOOST</strong> activates additional modeled cooling; it is not a physical actuator.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="two-col" style="margin-top:14px">
+          <article class="card detail-card">
+            <span class="kicker">Machine states</span>
+            <h3>SEMI E10-style state labels</h3>
+            <p>The HMI and dashboard show four project state labels: Productive, Standby, Scheduled Downtime, and Unscheduled Downtime. The worker changes the state based on line activity, maintenance pauses, and the thermal fault.</p>
+          </article>
+          <article class="card detail-card">
+            <span class="kicker">Controls and diagnostics</span>
+            <h3>A line view for the operator</h3>
+            <p>The HMI includes Start, Stop, Reset Alarm, Cooling Boost, and Schedule Downtime controls, plus assembled/shipped/reject/yield/temperature metrics, active station, a live flow graphic, and rejection log.</p>
+          </article>
+        </div>
+        <div class="callout"><strong>Preventive pause:</strong> after every fifth assembly attempt, the worker schedules a 10-second electrode inspection/calibration pause. The HMI shows a countdown. This is a fixed simulation behavior, not an adaptive maintenance model.</div>
+      </section>
+
+      <section id="data">
+        <div class="section-head">
+          <p class="eyebrow">05 / Telemetry and visualization</p>
+          <h2>Local line signals, stored and charted.</h2>
+          <p>When InfluxDB is available, the HMI’s background writer sends the latest sample about once per second. It writes one <code>machine</code> measurement tagged with line <code>A</code> to the <code>factory</code> bucket.</p>
+        </div>
+        <div class="card diagram">
+          <div class="architecture" aria-label="Project software architecture">
+            <div class="arch-col">
+              <div class="arch-box red"><strong>Production model</strong><span>Component → QC → assembly → test → ship</span></div>
+              <div class="arch-box red"><strong>Tkinter HMI</strong><span>Controls, status, temperature, reject log</span></div>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→</div>
+            <div class="arch-col">
+              <div class="arch-box"><strong>InfluxDB 2.7</strong><span>measurement: machine · bucket: factory</span></div>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→</div>
+            <div class="arch-col">
+              <div class="arch-box"><strong>Grafana 11</strong><span>Temperature, state, production, rejects</span></div>
+              <div class="arch-box"><strong>Flask + SQLite CMMS</strong><span>Asset schedules, parts, service history</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="telemetry" aria-label="Telemetry fields">
+          <div class="telemetry-item"><code>temperature</code><span>Modeled spot-welder temperature in °C.</span></div>
+          <div class="telemetry-item"><code>temp_limit</code><span>Configured simulated trip limit (35 °C).</span></div>
+          <div class="telemetry-item"><code>cooling_output</code><span>Boolean-like 0/1 value for modeled cooling.</span></div>
+          <div class="telemetry-item"><code>fault</code><span>Whether the simulated thermal fault is active.</span></div>
+          <div class="telemetry-item"><code>parts_total</code><span>HMI assembled counter written as currently implemented.</span></div>
+          <div class="telemetry-item"><code>rejects</code><span>Cumulative HMI rejection count.</span></div>
+          <div class="telemetry-item"><code>state</code><span>Current machine state label used in the timeline.</span></div>
+          <div class="telemetry-item"><code>line = A</code><span>Tag identifying the line on each point.</span></div>
+        </div>
+        <div class="metrics" style="margin-top:14px">
+          <article class="card metric"><h3>Temperature trend</h3><p>Line A temperature over the selected time range with a 35 °C red threshold.</p></article>
+          <article class="card metric"><h3>Machine-state timeline</h3><p>Displays state values over time for Productive, Standby, and downtime states.</p></article>
+          <article class="card metric"><h3>Total power banks</h3><p>Stat panel reads the latest <code>parts_total</code> value from the last 30 days.</p></article>
+          <article class="card metric"><h3>Total rejects</h3><p>Stat panel reads the latest cumulative <code>rejects</code> value from the last 30 days.</p></article>
+        </div>
+        <div class="callout"><strong>Two ways to populate telemetry:</strong> the HMI writer reports the running application’s state. <code>producer.py</code> is a separate demo generator that emits synthetic one-second samples; it does not drive the production line or HMI. A blank dashboard can mean no recent telemetry has been written.</div>
+      </section>
+
+      <section id="maintenance">
+        <div class="section-head">
+          <p class="eyebrow">06 / Maintenance management</p>
+          <h2>Keep track of assets, stock, and service.</h2>
+          <p>The optional Flask/SQLite CMMS seeds three assets and a small set of associated parts. It calculates due dates from last service plus each asset’s interval and records work history.</p>
+        </div>
+        <div class="assets">
+          <article class="card asset"><span class="interval">Every 30 days</span><h3>Spot-welder copper electrodes</h3><p>Inspect tips for mushrooming and pitting; dress or replace matched tips; verify force; make sample welds and peel-test samples.</p></article>
+          <article class="card asset"><span class="interval">Every 90 days</span><h3>Active cooling chiller</h3><p>Check coolant level and concentration, clean the heat exchanger and intake filter, inspect hoses, and verify flow and supply temperature.</p></article>
+          <article class="card asset"><span class="interval">Every 60 days</span><h3>BMS end-of-line test rig</h3><p>Verify calibrated meters; check a known-good reference pack for undervoltage, overcurrent trip, and 2 A discharge; record results and calibration due date.</p></article>
+        </div>
+        <div class="two-col" style="margin-top:14px">
+          <article class="card detail-card"><span class="kicker">Parts inventory</span><h3>Reorder thresholds</h3><p>Tracks a part number, name, linked asset, quantity on hand, and reorder level. Seed examples include electrode tips, a chiller intake filter, and a calibration fuse.</p></article>
+          <article class="card detail-card"><span class="kicker">Maintenance records</span><h3>Service and audit trail</h3><p>Records asset, date, technician, work-order identifier, and notes. Saving service updates the asset’s last-service date; changes are appended to a history log.</p></article>
+        </div>
+      </section>
+
+      <section id="run">
+        <div class="section-head">
+          <p class="eyebrow">07 / Run locally</p>
+          <h2>Start with the model, then add the connected tools.</h2>
+          <p>The repository targets Python 3.9. The production model can run independently. Install requirements for HMI, telemetry, and CMMS; use Docker Compose for InfluxDB and Grafana.</p>
+        </div>
+        <div class="commands">
+          <article class="card command"><strong>Install Python packages</strong><code>pip3 install -r requirements.txt</code></article>
+          <article class="card command"><strong>Run deterministic five-shipment simulation</strong><code>python3 prod.py</code></article>
+          <article class="card command"><strong>Open the operator HMI</strong><code>python3 hmi.py</code></article>
+          <article class="card command"><strong>Start InfluxDB and Grafana</strong><code>docker compose up -d</code></article>
+          <article class="card command"><strong>Generate standalone sample telemetry</strong><code>python3 producer.py --seconds 60</code></article>
+          <article class="card command"><strong>Initialize the CMMS sample database</strong><code>python3 cmms/cmms_init.py</code></article>
+          <article class="card command"><strong>Run the maintenance web app</strong><code>python3 cmms/cmms_app.py</code></article>
+          <article class="card command"><strong>Create the production-line animation</strong><code>python3 anim.py</code></article>
+        </div>
+        <p class="note">Default local addresses: Grafana <code>http://localhost:3000</code>, InfluxDB <code>http://localhost:8086</code>, and CMMS <code>http://127.0.0.1:5000</code>. The HMI can continue without InfluxDB; telemetry writing is best-effort.</p>
+      </section>
+
+      <section id="limits">
+        <div class="section-head">
+          <p class="eyebrow">08 / Scope and limitations</p>
+          <h2>A software demonstrator, not factory hardware.</h2>
+          <p>The project makes process flow, monitoring, and maintenance concepts concrete while keeping the boundary of the model explicit.</p>
+        </div>
+        <div class="limits">
+          <article class="card limit"><h3>Process and defects are synthetic</h3><p>Defect outcomes use random probabilities and illustrative causes; the model has no physical part inspection or validated production data.</p></article>
+          <article class="card limit"><h3>Temperature is not sensed</h3><p>The HMI thermal controller increments and cools a software variable. It is not connected to a welder, chiller, PLC, thermocouple, or safety-rated interlock.</p></article>
+          <article class="card limit"><h3>Product design is simplified</h3><p>The simulation does not define cell count, electrical topology, enclosure drawings, full BMS firmware, certified weld parameters, or regulatory compliance.</p></article>
+          <article class="card limit"><h3>Persistence is split by service</h3><p>InfluxDB stores telemetry and CMMS stores maintenance data in SQLite. The production simulation does not provide a complete persistent manufacturing execution system.</p></article>
+        </div>
+      </section>
+
+      <footer>
+        <div class="footer-row">
+          <span>University project · SRH Advanced Programming — Applied Mechatronics</span>
+          <div class="footer-links">
+            <a href="https://github.com/Hasnat100008357/BatteryLineproduction">Source repository</a>
+            <a href="#top">Back to top ↑</a>
+          </div>
+        </div>
+      </footer>
+    </div>
   </main>
 </body>
 </html>
