@@ -6,10 +6,15 @@ import threading
 import time
 import tkinter as tk
 from datetime import datetime
+from pathlib import Path
 from tkinter import ttk
 from typing import Callable, Dict, Optional
 
+from dotenv import load_dotenv
+
 from prod import Component, PowerBank, ProductionLine, Quality
+
+load_dotenv(Path(__file__).with_name(".env"), override=False)
 
 
 COMPONENT_COLORS = {
@@ -348,33 +353,52 @@ class ThermalController(threading.Thread):
 
 
 class InfluxDBWriter(threading.Thread):
-    """Best-effort 1 Hz writer; a missing server or dependency never affects the HMI."""
+    """Write the latest HMI sample to InfluxDB and report connection status."""
 
-    def __init__(self, samples: queue.Queue) -> None:
+    def __init__(self, samples: queue.Queue, events: queue.Queue) -> None:
         super().__init__(name="influx-writer", daemon=True)
         self.samples = samples
+        self.events = events
         self.stop_requested = False
 
     def run(self) -> None:
         client = None
-        write_api = None
-        point_class = None
+        last_status = ""
+
+        def report(message: str) -> None:
+            nonlocal last_status
+            if message != last_status:
+                self.events.put({"type": "telemetry_status", "message": message})
+                last_status = message
+
         try:
             from influxdb_client import InfluxDBClient, Point, WritePrecision
-            token = os.environ.get("INFLUXDB_ADMIN_TOKEN")
-            if not token:
-                print("InfluxDB writer disabled: set INFLUXDB_ADMIN_TOKEN to enable telemetry.")
-                return
+            from influxdb_client.client.write_api import SYNCHRONOUS
+        except ImportError as exc:
+            report("InfluxDB telemetry unavailable: {}".format(exc))
+            return
+
+        token = os.environ.get("INFLUXDB_ADMIN_TOKEN")
+        if not token:
+            report("InfluxDB telemetry disabled: configure INFLUXDB_ADMIN_TOKEN in .env.")
+            return
+
+        try:
+            org = os.environ.get("INFLUXDB_ORG", "lecture")
+            bucket = os.environ.get("INFLUXDB_BUCKET", "factory")
             client = InfluxDBClient(
                 url=os.environ.get("INFLUXDB_URL", "http://localhost:8086"),
                 token=token,
-                org=os.environ.get("INFLUXDB_ORG", "lecture"),
-                timeout=1500,
+                org=org,
+                timeout=5000,
             )
-            write_api = client.write_api()
-            point_class = (Point, WritePrecision)
-        except Exception:
-            pass
+            write_api = client.write_api(write_options=SYNCHRONOUS)
+        except Exception as exc:
+            report("InfluxDB connection failed: {}: {}".format(type(exc).__name__, exc))
+            if client is not None:
+                client.close()
+            return
+
         latest = {
             "temperature": 24.0,
             "temp_limit": 35.0,
@@ -384,7 +408,7 @@ class InfluxDBWriter(threading.Thread):
             "rejects": 0,
             "state": "Standby",
         }
-        next_write = time.monotonic() + 1.0
+        next_write = time.monotonic()
         while not self.stop_requested:
             try:
                 latest = self.samples.get(timeout=max(0.0, next_write - time.monotonic()))
@@ -394,26 +418,30 @@ class InfluxDBWriter(threading.Thread):
                 pass
             if time.monotonic() < next_write:
                 continue
-            if write_api is not None and point_class is not None:
-                try:
-                    Point, WritePrecision = point_class
-                    point = Point("machine").tag("line", "A")
-                    for field_name in ("temperature", "temp_limit", "cooling_output", "fault", "parts_total", "rejects", "state"):
-                        point = point.field(field_name, latest[field_name])
-                    write_api.write(
-                        bucket=os.environ.get("INFLUXDB_BUCKET", "factory"),
-                        org=os.environ.get("INFLUXDB_ORG", "lecture"),
-                        record=point,
-                        write_precision=WritePrecision.S,
-                    )
-                except Exception:
-                    pass
-            next_write = time.monotonic() + 1.0
-        if client is not None:
             try:
-                client.close()
-            except Exception:
-                pass
+                point = Point("machine").tag("line", "A")
+                for field_name in (
+                    "temperature",
+                    "temp_limit",
+                    "cooling_output",
+                    "fault",
+                    "parts_total",
+                    "rejects",
+                    "state",
+                ):
+                    point = point.field(field_name, latest[field_name])
+                write_api.write(
+                    bucket=bucket,
+                    org=org,
+                    record=point,
+                    write_precision=WritePrecision.S,
+                )
+                report("InfluxDB telemetry connected; writing Line A samples.")
+            except Exception as exc:
+                report("InfluxDB write failed: {}: {}".format(type(exc).__name__, exc))
+            next_write = time.monotonic() + 1.0
+        write_api.close()
+        client.close()
 
 
 class PowerBankHMI:
@@ -429,7 +457,7 @@ class PowerBankHMI:
         self.productive = threading.Event()
         self.worker = ProductionWorker(self.events, self.commands, self.fault)
         self.thermal = ThermalController(self.events, self.productive, self.fault)
-        self.writer = InfluxDBWriter(self.samples)
+        self.writer = InfluxDBWriter(self.samples, self.events)
         self.state = "Standby"
         self.station = "Standby"
         self.temperature = 24.0
@@ -1021,6 +1049,12 @@ class PowerBankHMI:
             elif kind == "shipped":
                 self.shipped = int(event["shipped"])
                 self.metric_labels["shipped"].configure(text=str(self.shipped))
+            elif kind == "telemetry_status":
+                message = str(event["message"])
+                self.status.configure(
+                    text=message,
+                    fg=COLORS["green"] if message.startswith("InfluxDB telemetry connected") else COLORS["red"],
+                )
         self._sync_controls()
         self.root.after(200, self._poll)
 

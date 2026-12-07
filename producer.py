@@ -5,6 +5,11 @@ import os
 import random
 import time
 from datetime import datetime, timezone
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).with_name(".env"), override=False)
 
 
 def main() -> None:

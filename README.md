@@ -69,13 +69,7 @@ python -m pip install -r requirements.txt
 docker compose up -d
 ```
 
-To pass the same `.env` values to the Python applications, load them into the current terminal session:
-
-```bash
-set -a
-source .env
-set +a
-```
+Docker Compose and the HMI/telemetry producer load the project `.env` automatically.
 
 Then run the desired application:
 
@@ -88,7 +82,7 @@ python cmms/cmms_app.py           # maintenance web app at http://127.0.0.1:5000
 python anim.py                    # generate powerbank_production_line.gif
 ```
 
-The Grafana UI is at <http://localhost:3000>; InfluxDB is at <http://localhost:8086>. Choose a strong Grafana admin password in `.env`. The HMI still runs without `INFLUXDB_ADMIN_TOKEN`, but telemetry writing will be disabled.
+The Grafana UI is at <http://localhost:3000>; InfluxDB is at <http://localhost:8086>. Choose a strong Grafana admin password in `.env`. The HMI shows InfluxDB connection and write errors in its status area if telemetry is not configured or available.
 
 ## Repository contents
 
