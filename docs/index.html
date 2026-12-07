@@ -388,19 +388,19 @@
         <div class="section-head">
           <p class="eyebrow">07 / Run locally</p>
           <h2>Start with the model, then add the connected tools.</h2>
-          <p>The repository targets Python 3.9. The production model can run independently. Install requirements for HMI, telemetry, and CMMS; use Docker Compose for InfluxDB and Grafana.</p>
+          <p>The repository targets Python 3.9. Application source is grouped in <code>app/</code>, maintenance software in <code>cmms/</code>, monitoring configuration in <code>grafana/</code>, and this site in <code>docs/</code>. Root-level Python launchers remain available for compatibility.</p>
         </div>
         <div class="commands">
           <article class="card command"><strong>Install Python packages</strong><code>pip3 install -r requirements.txt</code></article>
-          <article class="card command"><strong>Run deterministic five-shipment simulation</strong><code>python3 prod.py</code></article>
-          <article class="card command"><strong>Open the operator HMI</strong><code>python3 hmi.py</code></article>
+          <article class="card command"><strong>Run deterministic five-shipment simulation</strong><code>python3 app/prod.py</code></article>
+          <article class="card command"><strong>Open the operator HMI</strong><code>python3 app/hmi.py</code></article>
           <article class="card command"><strong>Start InfluxDB and Grafana</strong><code>docker compose up -d</code></article>
-          <article class="card command"><strong>Generate standalone sample telemetry</strong><code>python3 producer.py --seconds 60</code></article>
+          <article class="card command"><strong>Generate standalone sample telemetry</strong><code>python3 app/producer.py --seconds 60</code></article>
           <article class="card command"><strong>Initialize the CMMS sample database</strong><code>python3 cmms/cmms_init.py</code></article>
           <article class="card command"><strong>Run the maintenance web app</strong><code>python3 cmms/cmms_app.py</code></article>
-          <article class="card command"><strong>Create the production-line animation</strong><code>python3 anim.py</code></article>
+          <article class="card command"><strong>Create the production-line animation</strong><code>python3 app/anim.py</code></article>
         </div>
-        <p class="note">Default local addresses: Grafana <code>http://localhost:3000</code>, InfluxDB <code>http://localhost:8086</code>, and CMMS <code>http://127.0.0.1:5000</code>. The HMI can continue without InfluxDB; telemetry writing is best-effort.</p>
+        <p class="note">Default local addresses: Grafana <code>http://localhost:3000</code>, InfluxDB <code>http://localhost:8086</code>, and CMMS <code>http://127.0.0.1:5000</code>. The HMI loads telemetry settings from the root <code>.env</code> file and displays connection or write errors in its status area.</p>
       </section>
 
       <section id="limits">
