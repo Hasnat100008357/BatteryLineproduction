@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A connected lithium-ion power bank production line simulation for applied mechatronics.">
+  <title>Power Bank Production Line | Applied Mechatronics</title>
+  <style>
+    :root{--ink:#17262b;--muted:#52666b;--paper:#f3f5ef;--green:#226a57;--gold:#e4a247;--line:#c8d2cd;--white:#fff}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+    header{padding:24px max(6vw,24px);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font:600 13px/1.2 Helvetica,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
+    main{max-width:1120px;margin:auto;padding:58px 24px 80px}.eyebrow{font:700 12px Helvetica,Arial,sans-serif;color:var(--green);text-transform:uppercase}
+    h1{max-width:850px;margin:12px 0 18px;font-size:clamp(42px,7vw,82px);line-height:.98;font-weight:500;letter-spacing:-2px}
+    .intro{max-width:680px;color:var(--muted);font:18px/1.6 Helvetica,Arial,sans-serif}
+    .architecture{margin:42px 0 55px;padding:24px 18px;background:#e6ece6;border:1px solid var(--line)}.architecture svg{display:block;width:100%;height:auto;min-height:120px}
+    h2{margin:0 0 18px;font-size:30px;font-weight:500}.screens{display:grid;grid-template-columns:1fr;gap:14px}
+    figure{margin:0;border:1px solid var(--line);background:var(--white)}figure svg{width:100%;height:auto;display:block;background:#1e292e}figcaption{padding:12px 14px;font:700 12px Helvetica,Arial,sans-serif;color:var(--muted);text-transform:uppercase}
+    footer{margin-top:54px;padding-top:18px;border-top:1px solid var(--line);font:13px Helvetica,Arial,sans-serif;color:var(--muted)}
+    @media(max-width:700px){header{padding:18px 20px}main{padding:40px 20px 56px}.screens{grid-template-columns:1fr}.architecture{padding:10px 6px}.architecture svg{min-height:190px}}
+  </style>
+</head>
+<body>
+  <header><span>Applied Mechatronics</span><span>SRH Advanced Programming</span></header>
+  <main>
+    <p class="eyebrow">Digital production line · 18650 power bank</p>
+    <h1>Lithium-Ion Power Bank Production Line</h1>
+    <p class="intro">A Python 3.9 production simulation for four core components: 18650 cell, nickel interconnect, battery-management PCB, and protective enclosure. Quality gates trace realistic defects from incoming inspection through final 2A load test.</p>
+    <p class="intro">A threaded Tkinter HMI monitors SEMI E10 machine state and spot-welder temperature, interlocks production at 35°C, and manages scheduled maintenance pauses. InfluxDB telemetry feeds a provisioned Grafana dashboard, while a Flask and SQLite CMMS tracks critical assets, parts, and work history.</p>
+    <div class="architecture" aria-label="Architecture diagram">
+      <svg viewBox="0 0 960 150" role="img" aria-labelledby="arch-title">
+        <title id="arch-title">Python HMI and backend connect to InfluxDB, Grafana, and CMMS</title>
+        <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#52666b"/></marker></defs>
+        <g font-family="Helvetica,Arial,sans-serif" text-anchor="middle">
+          <rect x="20" y="42" width="230" height="66" rx="5" fill="#226a57"/><text x="135" y="70" fill="white" font-size="16" font-weight="bold">Python HMI / Backend</text><text x="135" y="91" fill="#dcebe2" font-size="12">Simulation · Safety · Controls</text>
+          <rect x="365" y="42" width="230" height="66" rx="5" fill="#20343a"/><text x="480" y="70" fill="white" font-size="16" font-weight="bold">InfluxDB</text><text x="480" y="91" fill="#c7d7d9" font-size="12">Line A telemetry</text>
+          <rect x="710" y="12" width="220" height="52" rx="5" fill="#d99134"/><text x="820" y="43" fill="#17262b" font-size="15" font-weight="bold">Grafana</text>
+          <rect x="710" y="86" width="220" height="52" rx="5" fill="#dce6df" stroke="#226a57"/><text x="820" y="117" fill="#17262b" font-size="15" font-weight="bold">CMMS</text>
+          <path d="M250 75 H355" fill="none" stroke="#52666b" stroke-width="2" marker-end="url(#arrow)"/><path d="M595 60 C640 60 650 38 700 38" fill="none" stroke="#52666b" stroke-width="2" marker-end="url(#arrow)"/><path d="M595 91 C640 91 650 112 700 112" fill="none" stroke="#52666b" stroke-width="2" marker-end="url(#arrow)"/>
+        </g>
+      </svg>
+    </div>
+    <section aria-labelledby="screenshots"><h2 id="screenshots">Interface Preview</h2>
+      <div class="screens">
+        <figure><svg viewBox="0 0 960 310" role="img" aria-label="Illustrated preview of production HMI and Grafana dashboard"><rect width="960" height="310" fill="#1e292e"/><rect x="20" y="20" width="450" height="268" rx="4" fill="#20272e" stroke="#506169"/><text x="42" y="50" fill="#e7edf1" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold">POWER BANK LINE / A</text><rect x="42" y="67" width="406" height="32" fill="#293942"/><text x="58" y="88" fill="#a9b5bd" font-family="Helvetica,Arial,sans-serif" font-size="12">PRODUCTIVE</text><rect x="42" y="114" width="406" height="72" fill="#1a2026"/><path d="M60 137h84m18 0h84m18 0h84m18 0h64" fill="none" stroke="#65747a" stroke-width="2"/><circle cx="86" cy="137" r="8" fill="#e5a84b"/><circle cx="188" cy="137" r="8" fill="#71b7bd"/><circle cx="290" cy="137" r="8" fill="#9b8bd4"/><circle cx="392" cy="137" r="8" fill="#73b779"/><text x="60" y="171" fill="#cfd8de" font-family="Helvetica,Arial,sans-serif" font-size="11">MAKE  →  QC  →  BIN  →  ASSEMBLY  →  SHIP</text><text x="43" y="218" fill="#cfd8de" font-family="Helvetica,Arial,sans-serif" font-size="12">ASSEMBLED</text><text x="43" y="250" fill="#fff" font-family="Helvetica,Arial,sans-serif" font-size="25" font-weight="bold">12</text><text x="190" y="218" fill="#cfd8de" font-family="Helvetica,Arial,sans-serif" font-size="12">REJECTS</text><text x="190" y="250" fill="#fff" font-family="Helvetica,Arial,sans-serif" font-size="25" font-weight="bold">2</text><text x="330" y="218" fill="#cfd8de" font-family="Helvetica,Arial,sans-serif" font-size="12">WELDER</text><text x="330" y="250" fill="#e4a247" font-family="Helvetica,Arial,sans-serif" font-size="25" font-weight="bold">28.4 C</text><rect x="490" y="20" width="450" height="268" rx="4" fill="#20272e" stroke="#506169"/><text x="514" y="50" fill="#e7edf1" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold">GRAFANA / LINE A</text><path d="M530 72v155h380M540 193l52-20 47 8 56-55 54 28 62-48 78 20" fill="none" stroke="#e4a247" stroke-width="3"/><path d="M530 116h380" stroke="#c34d46" stroke-width="2" stroke-dasharray="7 6"/><text x="542" y="109" fill="#e98d7e" font-family="Helvetica,Arial,sans-serif" font-size="11">35 C LIMIT</text><text x="530" y="250" fill="#bac6c7" font-family="Helvetica,Arial,sans-serif" font-size="12">TEMPERATURE TREND · MACHINE STATE · COUNTERS</text></svg><figcaption>Illustrated HMI and Grafana views (not live screenshots)</figcaption></figure>
+      </div>
+    </section>
+    <footer>University project · SRH Advanced Programming — Applied Mechatronics</footer>
+  </main>
+</body>
+</html>
