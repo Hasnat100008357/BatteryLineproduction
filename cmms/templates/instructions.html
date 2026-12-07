@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Instructions | Battery Line{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Standard work</p><h1>Step-by-step instructions</h1></div></div>
+<section class="instruction-list">{% for asset in assets %}<article class="section instruction"><div><p class="eyebrow">{{ asset.asset_tag }} · Every {{ asset.interval_days }} days</p><h2>{{ asset.name }}</h2></div><ol>{% for step in asset.instructions.split('. ') %}{% if step %}<li>{{ step.rstrip('.') }}.</li>{% endif %}{% endfor %}</ol><a class="text-link" href="{{ url_for('maintenance_page') }}">Record completed work</a></article>{% endfor %}</section>
+{% endblock %}

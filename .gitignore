@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+powerbank_production_line.gif
+!docs/powerbank_production_line.gif

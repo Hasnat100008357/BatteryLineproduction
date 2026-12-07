@@ -1,0 +1,64 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {"type": "influxdb", "uid": "influxdb"},
+      "description": "Live spot-welder temperature for Line A. The dashed red reference marks the 35 C automatic cooldown limit.",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "lineWidth": 2, "showPoints": "never", "thresholdsStyle": {"mode": "dashed"}}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 35}]}, "unit": "celsius"}, "overrides": []},
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single", "sort": "none"}},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "influxdb"}, "query": "from(bucket: \"factory\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"temperature\" and r.line == \"A\")", "refId": "A"}],
+      "title": "Spot-Welder Temperature",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "influxdb", "uid": "influxdb"},
+      "description": "SEMI E10 state history for Line A: Productive, Standby, Scheduled Downtime, or Unscheduled Downtime.",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"lineWidth": 0, "fillOpacity": 55}, "mappings": [{"options": {"Productive": {"color": "green", "index": 0}, "Standby": {"color": "blue", "index": 1}, "Scheduled Downtime": {"color": "orange", "index": 2}, "Unscheduled Downtime": {"color": "red", "index": 3}}, "type": "value"}]}, "overrides": []},
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 0},
+      "id": 2,
+      "options": {"mergeValues": true, "showValue": "auto", "tooltip": {"mode": "single", "sort": "none"}},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "influxdb"}, "query": "from(bucket: \"factory\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"state\" and r.line == \"A\")", "refId": "A"}],
+      "title": "SEMI E10 Machine State",
+      "type": "state-timeline"
+    },
+    {
+      "datasource": {"type": "influxdb", "uid": "influxdb"},
+      "description": "Cumulative assemblies on Line A, read from the latest machine counter.",
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 12, "x": 0, "y": 9},
+      "id": 3,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "influxdb"}, "query": "from(bucket: \"factory\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"parts_total\" and r.line == \"A\") |> last()", "refId": "A"}],
+      "title": "Total Power Banks Produced",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "influxdb", "uid": "influxdb"},
+      "description": "Cumulative rejects recorded on Line A.",
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 1}]}, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 12, "x": 12, "y": 9},
+      "id": 4,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "influxdb"}, "query": "from(bucket: \"factory\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"rejects\" and r.line == \"A\") |> last()", "refId": "A"}],
+      "title": "Total Rejects",
+      "type": "stat"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["battery", "production", "mechatronics"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Lithium-Ion Power Bank Line",
+  "uid": "battery-line",
+  "version": 1
+}
