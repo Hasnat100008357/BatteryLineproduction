@@ -23,7 +23,7 @@ The model uses illustrative random failure probabilities (8% for component QC, 4
 
 ## Operator HMI and safety model
 
-`hmi.py` provides Start, Stop, Reset Alarm, Cooling Boost, and Schedule Downtime controls; live station and machine state; assembled, shipped, reject, yield, and temperature metrics; a process diagram; and a rejection log.
+`hmi.py` provides Start, Stop After Unit, Reset Alarm, Cooling Boost, and Schedule Downtime controls; live station and machine state; per-operation progress; a moving station marker; a timestamped station activity table; assembled, shipped, reject, yield, and temperature metrics; a process diagram; and a rejection log. The line uses short visual station durations so operators can follow component making, QC, bin picking, assembly, final test, packaging, and shipping. Stop completes the current unit cycle before returning to standby.
 
 The thermal controller is simulated in software. It raises a fault at 35 °C, automatically cools, and permits reset below 26 °C. It does not read physical sensors or control real equipment. The worker also schedules a 10-second electrode inspection pause after every five assembly attempts.
 

@@ -5,8 +5,9 @@ import queue
 import threading
 import time
 import tkinter as tk
+from datetime import datetime
 from tkinter import ttk
-from typing import Dict, Optional
+from typing import Callable, Dict, Optional
 
 from prod import Component, PowerBank, ProductionLine, Quality
 
@@ -29,6 +30,15 @@ COLORS = {
     "green": "#287a51",
     "amber": "#9a6500",
 }
+STATION_DURATIONS = {
+    "make": 0.55,
+    "qc": 0.8,
+    "bin": 0.4,
+    "assembly": 1.0,
+    "final_qc": 0.9,
+    "packaging": 0.65,
+    "ship": 0.4,
+}
 
 
 class ProductionWorker(ProductionLine, threading.Thread):
@@ -47,12 +57,17 @@ class ProductionWorker(ProductionLine, threading.Thread):
         self.state = "Standby"
         self.total_rejects = 0
         self.active_station = "Standby"
+        self.in_cycle = False
 
     def command(self, name: str) -> None:
         if name == "start" and not self.fault.is_set():
             self.running = True
         elif name == "stop":
             self.running = False
+            if self.in_cycle:
+                self.emit("stop_pending")
+            else:
+                self.emit("stopped")
         elif name == "reset" and not self.fault.is_set():
             self.running = False
             self.emit("notice", message="Alarm reset. Press START when the line is ready.")
@@ -95,37 +110,163 @@ class ProductionWorker(ProductionLine, threading.Thread):
             rejects=self.total_rejects,
         )
 
+    def _perform(
+        self,
+        station: str,
+        product: str,
+        duration: float,
+        operation: Callable[[], object],
+    ) -> object:
+        self._set_state("Productive", station)
+        started = time.monotonic()
+        while True:
+            self._commands()
+            progress = min(1.0, (time.monotonic() - started) / duration)
+            self.emit(
+                "progress",
+                station=station,
+                product=product,
+                progress=progress,
+            )
+            if progress >= 1.0:
+                break
+            time.sleep(min(0.08, duration * (1.0 - progress)))
+        result = operation()
+        return result
+
     def _make_bank(self) -> None:
         parts: Dict[str, Component] = {}
         for component_type in self.COMPONENT_TYPES:
-            self._set_state("Productive", "Make: {}".format(component_type))
+            component_name = component_type.replace("_", " ")
+            station = "Make: {}".format(component_type)
             while not self.bins[component_type]:
-                component = self.maker.process(component_type)
-                self._set_state("Productive", "QC: {}".format(component_type))
-                component = self.quality_control.process(component)
+                component = self._perform(
+                    station,
+                    component_name,
+                    STATION_DURATIONS["make"],
+                    lambda: self.maker.process(component_type),
+                )
+                self.emit(
+                    "station_result",
+                    station=station,
+                    product=component.serial,
+                    result="COMPONENT CREATED",
+                    accepted=True,
+                )
+                component = self._perform(
+                    "QC: {}".format(component_type),
+                    component.serial,
+                    STATION_DURATIONS["qc"],
+                    lambda: self.quality_control.process(component),
+                )
                 if component.quality is Quality.DEFECTIVE:
                     self.component_rejects += 1
                     self._reject(component, "Component QC")
+                    self.emit(
+                        "station_result",
+                        station="QC: {}".format(component_type),
+                        product=component.serial,
+                        result="REJECTED - {}".format(component.defect_reason),
+                        accepted=False,
+                    )
                 else:
                     self.bins[component_type].append(component)
-            self._set_state("Productive", "Bin: {}".format(component_type))
-            parts[component_type] = self.bins[component_type].popleft()
+                    self.emit(
+                        "station_result",
+                        station="QC: {}".format(component_type),
+                        product=component.serial,
+                        result="PASSED COMPONENT QC",
+                        accepted=True,
+                    )
+            part = self._perform(
+                "Bin: {}".format(component_type),
+                self.bins[component_type][0].serial,
+                STATION_DURATIONS["bin"],
+                lambda: self.bins[component_type].popleft(),
+            )
+            parts[component_type] = part
+            self.emit(
+                "station_result",
+                station="Bin: {}".format(component_type),
+                product=part.serial,
+                result="PICKED FOR ASSEMBLY KIT",
+                accepted=True,
+            )
 
-        self._set_state("Productive", "Assembly / spot-weld")
-        bank = self.assembly.process(parts)
+        bank = self._perform(
+            "Assembly / spot-weld",
+            "4-part kit",
+            STATION_DURATIONS["assembly"],
+            lambda: self.assembly.process(parts),
+        )
         if bank.quality is Quality.DEFECTIVE:
             self.power_bank_rejects += 1
             self._reject(bank, "Assembly")
+            self.emit(
+                "station_result",
+                station="Assembly / spot-weld",
+                product=bank.serial,
+                result="REJECTED - {}".format(bank.defect_reason),
+                accepted=False,
+            )
         else:
-            self._set_state("Productive", "Final QC / load test")
-            bank = self.final_inspection.process(bank)
+            self.emit(
+                "station_result",
+                station="Assembly / spot-weld",
+                product=bank.serial,
+                result="ASSEMBLED",
+                accepted=True,
+            )
+            bank = self._perform(
+                "Final QC / load test",
+                bank.serial,
+                STATION_DURATIONS["final_qc"],
+                lambda: self.final_inspection.process(bank),
+            )
             if bank.quality is Quality.DEFECTIVE:
                 self.power_bank_rejects += 1
                 self._reject(bank, "Final QC")
+                self.emit(
+                    "station_result",
+                    station="Final QC / load test",
+                    product=bank.serial,
+                    result="REJECTED - {}".format(bank.defect_reason),
+                    accepted=False,
+                )
             else:
-                self._set_state("Productive", "Packaging")
-                self.packaging.process(bank)
-                self._set_state("Productive", "Ship")
+                self.emit(
+                    "station_result",
+                    station="Final QC / load test",
+                    product=bank.serial,
+                    result="PASSED 2 A LOAD TEST",
+                    accepted=True,
+                )
+                self._perform(
+                    "Packaging",
+                    bank.serial,
+                    STATION_DURATIONS["packaging"],
+                    lambda: self.packaging.process(bank),
+                )
+                self.emit(
+                    "station_result",
+                    station="Packaging",
+                    product=bank.serial,
+                    result="PACKAGED",
+                    accepted=True,
+                )
+                self._perform(
+                    "Ship",
+                    bank.serial,
+                    STATION_DURATIONS["ship"],
+                    lambda: None,
+                )
+                self.emit(
+                    "station_result",
+                    station="Ship",
+                    product=bank.serial,
+                    result="SHIPPED",
+                    accepted=True,
+                )
                 self.emit("shipped", shipped=len(self.packaging.shipped))
         self.emit(
             "metrics",
@@ -159,8 +300,12 @@ class ProductionWorker(ProductionLine, threading.Thread):
                 self.auto_downtime_until = None
                 self.emit("notice", message="Preventive inspection complete. Production may resume.")
             if self.running:
+                self.in_cycle = True
                 self._make_bank()
+                self.in_cycle = False
                 time.sleep(0.25)
+                if not self.running:
+                    self._set_state("Standby", "Standby")
             else:
                 self._set_state("Standby", "Standby")
                 time.sleep(0.1)
@@ -275,8 +420,8 @@ class PowerBankHMI:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         root.title("Lithium-Ion Power Bank | Production HMI")
-        root.geometry("1180x790")
-        root.minsize(940, 680)
+        root.geometry("1360x940")
+        root.minsize(1040, 740)
         self.events: queue.Queue = queue.Queue()
         self.commands: queue.Queue = queue.Queue()
         self.samples: queue.Queue = queue.Queue(maxsize=4)
@@ -293,6 +438,12 @@ class PowerBankHMI:
         self.rejects = 0
         self.cooling_manual = False
         self.manual_downtime_ui = False
+        self.run_requested = False
+        self.stop_pending_ui = False
+        self.current_progress = 0.0
+        self.current_product = "Waiting for line start"
+        self.last_result = "READY"
+        self.activity_entries = 0
         self._style()
         self._build()
         self.worker.start()
@@ -328,6 +479,15 @@ class PowerBankHMI:
             foreground=[("selected", COLORS["text"])],
         )
         style.map("Treeview.Heading", background=[("active", "#e8e8e8")])
+        style.configure(
+            "Line.Horizontal.TProgressbar",
+            troughcolor="#ececee",
+            background=COLORS["red"],
+            bordercolor="#ececee",
+            lightcolor=COLORS["red"],
+            darkcolor=COLORS["red"],
+            thickness=12,
+        )
 
     def _build(self) -> None:
         self.root.configure(bg=COLORS["background"])
@@ -401,10 +561,10 @@ class PowerBankHMI:
             bg=COLORS["surface"],
             font=("Helvetica", 8, "bold"),
         ).pack(side="left", padx=(2, 12))
-        self._button(controls, "START", COLORS["red"], lambda: self.commands.put("start"))
-        self._button(controls, "STOP", COLORS["text"], lambda: self.commands.put("stop"))
-        self._button(controls, "RESET ALARM", "#6b7076", self._reset_alarm)
-        self.cool_button = self._button(controls, "COOLING BOOST: OFF", "#f4f4f4", self._toggle_cooling, foreground=COLORS["text"], outline=True)
+        self.start_button = self._button(controls, "START LINE", COLORS["red"], self._start_line, width=15)
+        self.stop_button = self._button(controls, "STOP AFTER UNIT", COLORS["text"], self._stop_line, width=17)
+        self.reset_button = self._button(controls, "RESET ALARM", "#6b7076", self._reset_alarm, width=14)
+        self.cool_button = self._button(controls, "COOLING BOOST  OFF", "#f4f4f4", self._toggle_cooling, foreground=COLORS["text"], outline=True)
         self.downtime_button = self._button(controls, "SCHEDULE DOWNTIME", "#f4f4f4", self._toggle_downtime, foreground=COLORS["text"], outline=True)
 
         metrics = tk.Frame(self.root, bg=COLORS["background"], padx=22, pady=5)
@@ -461,9 +621,69 @@ class PowerBankHMI:
             font=("Helvetica", 8, "bold"),
         )
         self.station_label.pack(side="right")
-        self.canvas = tk.Canvas(pipeline_frame, height=215, bg=COLORS["surface"], highlightthickness=0)
+        self.operation_label = tk.Label(
+            pipeline_frame,
+            text="Waiting for line start",
+            fg=COLORS["muted"],
+            bg=COLORS["surface"],
+            font=("Helvetica", 9, "bold"),
+        )
+        self.operation_label.pack(anchor="w", padx=4, pady=(0, 3))
+        progress_row = tk.Frame(pipeline_frame, bg=COLORS["surface"])
+        progress_row.pack(fill="x", padx=4, pady=(0, 5))
+        self.progress = ttk.Progressbar(
+            progress_row,
+            style="Line.Horizontal.TProgressbar",
+            maximum=100,
+            mode="determinate",
+        )
+        self.progress.pack(side="left", fill="x", expand=True)
+        self.progress_label = tk.Label(
+            progress_row,
+            text="0%",
+            width=5,
+            fg=COLORS["red_dark"],
+            bg=COLORS["surface"],
+            font=("Helvetica", 8, "bold"),
+        )
+        self.progress_label.pack(side="right", padx=(9, 0))
+        self.canvas = tk.Canvas(pipeline_frame, height=205, bg=COLORS["surface"], highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Configure>", lambda _event: self._draw_pipeline())
+
+        activity_frame = tk.Frame(
+            body,
+            bg=COLORS["surface"],
+            padx=13,
+            pady=9,
+            highlightthickness=1,
+            highlightbackground=COLORS["border"],
+        )
+        activity_frame.pack(fill="both", expand=True, pady=(9, 0))
+        tk.Label(
+            activity_frame,
+            text="LIVE STATION ACTIVITY",
+            fg=COLORS["text"],
+            bg=COLORS["surface"],
+            font=("Helvetica", 10, "bold"),
+        ).pack(anchor="w", padx=3, pady=(0, 6))
+        self.activity = ttk.Treeview(
+            activity_frame,
+            columns=("time", "station", "item", "result"),
+            show="headings",
+            height=5,
+        )
+        for col, title, width in (
+            ("time", "TIME", 82),
+            ("station", "STATION", 215),
+            ("item", "ITEM / KIT", 185),
+            ("result", "OPERATION RESULT", 560),
+        ):
+            self.activity.heading(col, text=title)
+            self.activity.column(col, width=width, anchor="w", stretch=col == "result")
+        self.activity.tag_configure("accepted", foreground=COLORS["green"])
+        self.activity.tag_configure("rejected", foreground=COLORS["red_dark"])
+        self.activity.pack(fill="both", expand=True)
 
         log_frame = tk.Frame(
             body,
@@ -492,6 +712,7 @@ class PowerBankHMI:
             font=("Helvetica", 9),
         )
         self.status.pack(fill="x")
+        self._sync_controls()
         self._draw_pipeline()
 
     @staticmethod
@@ -502,6 +723,7 @@ class PowerBankHMI:
         command: object,
         foreground: str = "white",
         outline: bool = False,
+        width: int = 0,
     ) -> tk.Button:
         button = tk.Button(
             parent,
@@ -515,10 +737,14 @@ class PowerBankHMI:
             bd=1 if outline else 0,
             highlightthickness=0,
             padx=12,
-            pady=8,
-            font=("Helvetica", 8, "bold"),
+            pady=10,
+            width=width,
+            font=("Helvetica", 9, "bold"),
             cursor="hand2",
         )
+        hover_color = "#f9dfe0" if outline else COLORS["red_dark"] if color == COLORS["red"] else "#343941"
+        button.bind("<Enter>", lambda _event: button.configure(bg=hover_color) if button["state"] == "normal" else None)
+        button.bind("<Leave>", lambda _event: button.configure(bg=color) if button["state"] == "normal" else None)
         button.pack(side="left", padx=4)
         return button
 
@@ -530,14 +756,18 @@ class PowerBankHMI:
         margin = 118
         cell_width = (width - margin - 18) / len(labels)
         lane_y = [30, 66, 102, 138]
+        active_node = None
         for index, (component, color) in enumerate(COMPONENT_COLORS.items()):
             y = lane_y[index]
             canvas.create_text(12, y + 13, text=component.replace("_", " ").upper(), fill=COLORS["text"], anchor="w", font=("Helvetica", 8, "bold"))
             for step in range(3):
                 x = margin + step * cell_width
                 stage = ("MAKE", "QC", "BIN")[step]
-                active = self.station.upper().startswith(stage) and self.station.endswith(component)
+                station_component = self.station.partition(":")[2].strip().lower()
+                active = self.station.upper().startswith(stage) and station_component == component
                 self._pipeline_box(x, y, cell_width - 8, 26, stage, color, active)
+                if active:
+                    active_node = (x, y, cell_width - 8, 26)
                 if step < 2:
                     canvas.create_line(x + cell_width - 8, y + 13, x + cell_width, y + 13, fill="#c6c9cc", arrow="last")
         converge_y = 170
@@ -551,8 +781,23 @@ class PowerBankHMI:
             x = x_positions[i]
             active = (label == "ASSEMBLY" and "Assembly" in self.station) or (label == "FINAL QC" and "Final QC" in self.station) or (label == "PACK" and self.station == "Packaging") or (label == "SHIP" and self.station == "Ship")
             self._pipeline_box(x, converge_y, cell_width - 8, 30, label, colors[i], active)
+            if active:
+                active_node = (x, converge_y, cell_width - 8, 30)
             if i < 3:
                 canvas.create_line(x + cell_width - 8, converge_y + 15, x + cell_width, converge_y + 15, fill="#c6c9cc", arrow="last")
+        if active_node is not None and self.state == "Productive":
+            x, y, node_width, node_height = active_node
+            token_x = x + 7 + max(0.0, min(self.current_progress, 1.0)) * (node_width - 14)
+            center_y = y + node_height / 2
+            canvas.create_oval(
+                token_x - 6,
+                center_y - 6,
+                token_x + 6,
+                center_y + 6,
+                fill=COLORS["red_dark"],
+                outline=COLORS["surface"],
+                width=2,
+            )
 
     def _pipeline_box(self, x: float, y: float, width: float, height: float, label: str, color: str, active: bool) -> None:
         fill = color if active else COLORS["surface"]
@@ -561,6 +806,59 @@ class PowerBankHMI:
         self.canvas.create_rectangle(x, y, x + width, y + height, fill=fill, outline=outline, width=2 if active else 1)
         self.canvas.create_text(x + width / 2, y + height / 2, text=label, fill=text, font=("Helvetica", 8, "bold"))
 
+    def _sync_controls(self) -> None:
+        can_start = not self.run_requested and not self.stop_pending_ui and not self.fault.is_set()
+        can_stop = self.run_requested and not self.stop_pending_ui
+        can_reset = self.fault.is_set() and self.temperature < 26.0
+        self.start_button.configure(
+            state="normal" if can_start else "disabled",
+            bg=COLORS["red"] if can_start else "#efb8ba",
+            fg="white",
+        )
+        self.stop_button.configure(
+            text="STOPPING AFTER UNIT" if self.stop_pending_ui else "STOP AFTER UNIT",
+            state="normal" if can_stop else "disabled",
+            bg=COLORS["text"] if can_stop else "#d8d9db",
+            fg="white" if can_stop else "#7b8086",
+        )
+        self.reset_button.configure(
+            state="normal" if can_reset else "disabled",
+            bg="#6b7076" if can_reset else "#d8d9db",
+            fg="white" if can_reset else "#7b8086",
+        )
+
+    def _start_line(self) -> None:
+        if self.fault.is_set():
+            return
+        self.run_requested = True
+        self.stop_pending_ui = False
+        self.commands.put("start")
+        self.status.configure(text="START REQUESTED  /  Line is beginning its station sequence.")
+        self._sync_controls()
+
+    def _stop_line(self) -> None:
+        if not self.run_requested or self.stop_pending_ui:
+            return
+        self.stop_pending_ui = True
+        self.commands.put("stop")
+        self.status.configure(text="STOP REQUESTED  /  Completing the current unit before stopping safely.")
+        self._sync_controls()
+
+    def _record_activity(self, station: str, product: str, result: str, accepted: bool) -> None:
+        tag = "accepted" if accepted else "rejected"
+        self.activity.insert(
+            "",
+            "end",
+            values=(datetime.now().strftime("%H:%M:%S"), station, product, result),
+            tags=(tag,),
+        )
+        entries = self.activity.get_children()
+        if len(entries) > 40:
+            self.activity.delete(entries[0])
+        self.activity.yview_moveto(1.0)
+        self.activity_entries += 1
+        self.last_result = result
+
     def _toggle_cooling(self) -> None:
         self.cooling_manual = not self.cooling_manual
         if self.cooling_manual:
@@ -568,7 +866,7 @@ class PowerBankHMI:
         else:
             self.thermal.cooling_boost.clear()
         self.cool_button.configure(
-            text="COOLING BOOST: {}".format("ON" if self.cooling_manual else "OFF"),
+            text="COOLING BOOST  {}".format("ON" if self.cooling_manual else "OFF"),
             bg="#f9dfe0" if self.cooling_manual else "#f4f4f4",
             fg=COLORS["red_dark"] if self.cooling_manual else COLORS["text"],
         )
@@ -630,10 +928,59 @@ class PowerBankHMI:
                 self.state_label.configure(fg=state_color, bg="#f1f1f1")
                 self.station_label.configure(text="STATION  /  {}".format(self.station.upper()))
                 self.productive.set() if self.state == "Productive" else self.productive.clear()
+                if self.state == "Productive":
+                    self.run_requested = True
+                elif self.state == "Standby":
+                    self.run_requested = False
+                    self.stop_pending_ui = False
+                    self.current_progress = 0.0
+                    self.progress.configure(value=0)
+                    self.progress_label.configure(text="0%")
+                    self.operation_label.configure(text="Line stopped - ready for next start")
                 self._draw_pipeline()
             elif kind == "station":
                 self.station = str(event["station"])
                 self.station_label.configure(text="STATION  /  {}".format(self.station.upper()))
+                self.current_progress = 0.0
+                self.progress.configure(value=0)
+                self.progress_label.configure(text="0%")
+                if self.state == "Productive":
+                    self.operation_label.configure(
+                        text="{}  /  {}".format(self.station.upper(), self.current_product.upper())
+                    )
+                self._draw_pipeline()
+            elif kind == "progress":
+                self.station = str(event["station"])
+                self.current_product = str(event["product"])
+                self.current_progress = float(event["progress"])
+                self.station_label.configure(text="STATION  /  {}".format(self.station.upper()))
+                self.operation_label.configure(
+                    text="{}  /  {}".format(self.station.upper(), self.current_product.upper())
+                )
+                percent = int(self.current_progress * 100)
+                self.progress.configure(value=percent)
+                self.progress_label.configure(text="{}%".format(percent))
+                self._draw_pipeline()
+            elif kind == "station_result":
+                station = str(event["station"])
+                product = str(event["product"])
+                result = str(event["result"])
+                self._record_activity(station, product, result, bool(event["accepted"]))
+                self.operation_label.configure(text="{}  /  {}".format(station.upper(), result))
+                self.progress.configure(value=100)
+                self.progress_label.configure(text="100%")
+            elif kind == "stop_pending":
+                self.stop_pending_ui = True
+                self.status.configure(text="STOP REQUESTED  /  Completing the current unit before stopping safely.")
+            elif kind == "stopped":
+                self.run_requested = False
+                self.stop_pending_ui = False
+                self.station = "Standby"
+                self.current_progress = 0.0
+                self.progress.configure(value=0)
+                self.progress_label.configure(text="0%")
+                self.station_label.configure(text="STATION  /  STANDBY")
+                self.operation_label.configure(text="Line stopped - ready for next start")
                 self._draw_pipeline()
             elif kind == "temperature":
                 self.temperature = float(event["temperature"])
@@ -642,6 +989,7 @@ class PowerBankHMI:
                     fg=COLORS["red"] if self.temperature >= 35.0 else COLORS["text"],
                 )
                 self._publish_sample(bool(event["cooling"]), bool(event["fault"]))
+                self._sync_controls()
             elif kind == "metrics":
                 self.assembled = int(event["assembled"])
                 self.shipped = int(event["shipped"])
@@ -662,6 +1010,7 @@ class PowerBankHMI:
                 self.alarm_banner.pack(fill="x", padx=18)
                 self.state_label.configure(text="OVERHEAT", fg=COLORS["red"], bg="#f9dfe0")
                 self.status.configure(text="FAULT: active cooling running; production is interlocked.")
+                self._sync_controls()
             elif kind in ("notice", "recovered"):
                 message = str(event.get("message", ""))
                 self.status.configure(text=message)
@@ -672,6 +1021,7 @@ class PowerBankHMI:
             elif kind == "shipped":
                 self.shipped = int(event["shipped"])
                 self.metric_labels["shipped"].configure(text=str(self.shipped))
+        self._sync_controls()
         self.root.after(200, self._poll)
 
     def close(self) -> None:
