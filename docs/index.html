@@ -176,7 +176,7 @@
       <div class="hero-inner">
         <p class="eyebrow">SRH Advanced Programming · Applied Mechatronics</p>
         <h1>Inside a simulated battery production line.</h1>
-        <p class="hero-copy">Follow a four-part lithium-ion power bank from component making and inspection to spot-welded assembly, final load test, packaging, telemetry, and maintenance. This project connects a Python production model to an operator HMI and a Docker-provisioned monitoring stack.</p>
+        <p class="hero-copy">This production-line project assembles a simulated lithium-ion power bank from four components: an 18650 cell, nickel interconnect, BMS board, and enclosure. Follow component making and inspection through spot-welded assembly, final load test, packaging, InfluxDB telemetry, and Grafana monitoring.</p>
         <div class="hero-actions">
           <a class="button" href="#process">Explore the process</a>
           <a class="button secondary" href="https://github.com/Hasnat100008357/BatteryLineproduction">View project repository</a>
@@ -302,7 +302,7 @@
             <h3>Operator sequence</h3>
             <ol>
               <li><strong>START</strong> runs the line unless an overheat fault is latched.</li>
-              <li><strong>STOP</strong> pauses production; thermal monitoring continues.</li>
+              <li><strong>STOP AFTER UNIT</strong> completes the current unit cycle, then returns the line to standby; thermal monitoring continues.</li>
               <li>On overheat, the fault remains latched while modeled cooling runs.</li>
               <li>When temperature is below 26 °C, the HMI announces that reset is available.</li>
               <li><strong>RESET ALARM</strong> clears the fault only below that threshold; production remains stopped until START.</li>
@@ -319,7 +319,7 @@
           <article class="card detail-card">
             <span class="kicker">Controls and diagnostics</span>
             <h3>A line view for the operator</h3>
-            <p>The HMI includes Start, Stop, Reset Alarm, Cooling Boost, and Schedule Downtime controls, plus assembled/shipped/reject/yield/temperature metrics, active station, a live flow graphic, and rejection log.</p>
+            <p>The HMI includes Start, Stop After Unit, Reset Alarm, Cooling Boost, and Schedule Downtime controls, plus production state, a fault banner, per-station progress, timestamped station results, assembled/shipped/reject/yield/temperature metrics, a live flow graphic, and rejection log.</p>
           </article>
         </div>
         <div class="callout"><strong>Preventive pause:</strong> after every fifth assembly attempt, the worker schedules a 10-second electrode inspection/calibration pause. The HMI shows a countdown. This is a fixed simulation behavior, not an adaptive maintenance model.</div>

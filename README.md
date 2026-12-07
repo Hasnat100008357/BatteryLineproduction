@@ -10,6 +10,14 @@ SRH Advanced Programming — Applied Mechatronics project: a Python simulation o
 
 The website's `docs/` directory contains the GitHub Pages site and production-line animation. The complete application source and configuration are organized in this repository.
 
+## Task 1 — Product and production-line concept
+
+The product is a simulated portable lithium-ion power bank built from four component types: an 18650 cell, a nickel interconnect strip, a battery-management-system (BMS) board, and a protective enclosure. The line makes and inspects each component, buffers one accepted part of each type, assembles and spot-welds the four-part kit, performs a final discharge test, and packages and ships only accepted banks.
+
+## Task 2 — Production-line program
+
+The Python backend models component making, quality inspection, assembly, final testing, rejection, and shipment. Defective components or banks are explicitly marked with a reason and timestamp. The Tkinter HMI provides Start, Stop After Unit, and Reset Alarm controls, displays production state and faults, and shows station progress and activity. The HMI publishes machine telemetry to InfluxDB; the provisioned Grafana dashboard displays temperature, machine state, production count, and rejects.
+
 ## Production process
 
 1. Make one of four component types: cell, nickel strip, BMS, or enclosure.
