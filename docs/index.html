@@ -38,6 +38,10 @@
     .hero { overflow: hidden; position: relative; background: #171a20; color: white; }
     .hero:after { position: absolute; top: -220px; right: -120px; width: 610px; height: 610px; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; box-shadow: 0 0 0 50px rgba(255,255,255,.025), 0 0 0 100px rgba(255,255,255,.02); content: ""; pointer-events: none; }
     .hero-inner { position: relative; z-index: 1; max-width: 1180px; margin: auto; padding: 84px 24px 70px; }
+    .hero-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 34px; }
+    .hero-visual { margin: 0; padding: 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; background: rgba(255,255,255,.04); }
+    .hero-visual img { display: block; width: 100%; height: auto; border-radius: 4px; }
+    .image-caption { margin: 9px 3px 0; color: #b7bbc1; font-size: 11px; }
     .eyebrow, .kicker { color: var(--red); font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
     .hero .eyebrow { color: #ff777b; }
     h1 { max-width: 850px; margin: 15px 0 20px; font-size: clamp(42px, 7vw, 76px); line-height: .99; letter-spacing: -.055em; }
@@ -74,6 +78,8 @@
     .stage .meta { display: block; margin-top: 10px; color: var(--red-dark); font-size: 11px; font-weight: 800; }
     .parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
     .part { min-height: 215px; padding: 20px; }
+    .part-image { display: grid; height: 108px; margin: -4px 0 15px; place-items: center; border-radius: 5px; background: #f7f7f8; }
+    .part-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .part-mark { display: grid; width: 38px; height: 38px; margin-bottom: 17px; place-items: center; border-radius: 5px; background: var(--soft-red); color: var(--red-dark); font-size: 12px; font-weight: 900; }
     .part h3 { margin: 0 0 7px; font-size: 16px; }
     .part p { margin: 0; color: var(--muted); font-size: 12px; }
@@ -141,11 +147,14 @@
       .parts, .metrics { grid-template-columns: repeat(2, 1fr); }
       .assets { grid-template-columns: 1fr; }
       .telemetry { grid-template-columns: repeat(2, 1fr); }
+      .hero-layout { grid-template-columns: 1fr; gap: 24px; }
+      .hero-visual { max-width: 680px; }
     }
     @media (max-width: 620px) {
       .nav { min-height: 58px; padding: 0 16px; } nav { display: none; }
       .hero-inner { padding: 62px 20px 54px; }
       .wrap { padding: 0 18px; } section { padding-top: 58px; }
+      .hero-layout { gap: 27px; }
       .facts { grid-template-columns: repeat(2, 1fr); }
       .steps, .parts, .two-col, .safety, .metrics, .commands, .limits { grid-template-columns: 1fr; }
       .stage { min-height: 0; }
@@ -162,6 +171,7 @@
       <a class="brand" href="#top"><span class="brand-mark">A</span><span>BATTERY LINE / A</span></a>
       <nav aria-label="Page sections">
         <a href="#process">Process</a>
+        <a href="#components">Components</a>
         <a href="#quality">Quality</a>
         <a href="#safety">Safety &amp; HMI</a>
         <a href="#data">Data</a>
@@ -174,14 +184,22 @@
   <main id="top">
     <div class="hero">
       <div class="hero-inner">
-        <p class="eyebrow">SRH Advanced Programming · Applied Mechatronics</p>
-        <h1>Inside a simulated battery production line.</h1>
-        <p class="hero-copy">This production-line project assembles a simulated lithium-ion power bank from four components: an 18650 cell, nickel interconnect, BMS board, and enclosure. Follow component making and inspection through spot-welded assembly, final load test, packaging, InfluxDB telemetry, and Grafana monitoring.</p>
-        <div class="hero-actions">
-          <a class="button" href="#process">Explore the process</a>
-          <a class="button secondary" href="https://github.com/Hasnat100008357/BatteryLineproduction">View project repository</a>
+        <div class="hero-layout">
+          <div>
+            <p class="eyebrow">SRH Advanced Programming · Applied Mechatronics</p>
+            <h1>Inside a simulated battery production line.</h1>
+            <p class="hero-copy">This production-line project assembles a simulated lithium-ion power bank from four components: an 18650 cell, nickel interconnect, BMS board, and enclosure. Follow component making and inspection through spot-welded assembly, final load test, packaging, InfluxDB telemetry, and Grafana monitoring.</p>
+            <div class="hero-actions">
+              <a class="button" href="#process">Explore the process</a>
+              <a class="button secondary" href="https://github.com/Hasnat100008357/BatteryLineproduction">View project repository</a>
+            </div>
+            <p class="hero-note">Educational software simulation only. It is not a battery manufacturing or safety certification system.</p>
+          </div>
+          <figure class="hero-visual">
+            <img src="powerbank_production_line.gif" alt="Animated production-line diagram showing the four power-bank components moving through making, quality control, assembly, final inspection, packaging, and shipping." width="1200" height="646" fetchpriority="high">
+            <figcaption class="image-caption">A simulated unit travels from four component streams to final shipment.</figcaption>
+          </figure>
         </div>
-        <p class="hero-note">Educational software simulation only. It is not a battery manufacturing or safety certification system.</p>
       </div>
     </div>
 
@@ -252,10 +270,10 @@
           <p>The software models traceable component types and plausible inspection outcomes. It does not contain detailed electrical, mechanical, or dimensional design specifications for a real product.</p>
         </div>
         <div class="parts">
-          <article class="card part"><div class="part-mark">01</div><h3>18650 cell</h3><p>Rechargeable cylindrical lithium-ion cell forming the energy-storage element in the simulated product.</p><span class="defect"><strong>Example QC findings:</strong> open-circuit voltage below 3.50 V; internal resistance above 45 mΩ.</span></article>
-          <article class="card part"><div class="part-mark">02</div><h3>Nickel interconnect</h3><p>Simulated conductive strip used to connect the cell to the rest of the assembly through spot-welded joints.</p><span class="defect"><strong>Example QC findings:</strong> surface oxidation; strip width out of tolerance.</span></article>
-          <article class="card part"><div class="part-mark">03</div><h3>Battery-management PCB</h3><p>The BMS represents protection and monitoring electronics in the modeled power-bank assembly.</p><span class="defect"><strong>Example QC findings:</strong> overcurrent protection test failure; solder bridge detected.</span></article>
-          <article class="card part"><div class="part-mark">04</div><h3>Protective enclosure</h3><p>Housing that represents the protective outer case for the simulated cell and electronic assembly.</p><span class="defect"><strong>Example QC findings:</strong> micro-crack along casing seam; dimensions out of tolerance.</span></article>
+          <article class="card part"><div class="part-image"><img src="images/cell.svg" alt="Illustration of a cylindrical 18650 lithium-ion cell" width="180" height="108" loading="lazy"></div><div class="part-mark">01</div><h3>18650 cell</h3><p>Rechargeable cylindrical lithium-ion cell forming the energy-storage element in the simulated product.</p><span class="defect"><strong>Example QC findings:</strong> open-circuit voltage below 3.50 V; internal resistance above 45 mΩ.</span></article>
+          <article class="card part"><div class="part-image"><img src="images/nickel-strip.svg" alt="Illustration of a nickel interconnect strip with weld tabs" width="180" height="108" loading="lazy"></div><div class="part-mark">02</div><h3>Nickel interconnect</h3><p>Simulated conductive strip used to connect the cell to the rest of the assembly through spot-welded joints.</p><span class="defect"><strong>Example QC findings:</strong> surface oxidation; strip width out of tolerance.</span></article>
+          <article class="card part"><div class="part-image"><img src="images/bms.svg" alt="Illustration of a battery-management circuit board" width="180" height="108" loading="lazy"></div><div class="part-mark">03</div><h3>Battery-management PCB</h3><p>The BMS represents protection and monitoring electronics in the modeled power-bank assembly.</p><span class="defect"><strong>Example QC findings:</strong> overcurrent protection test failure; solder bridge detected.</span></article>
+          <article class="card part"><div class="part-image"><img src="images/enclosure.svg" alt="Illustration of a protective power-bank enclosure" width="180" height="108" loading="lazy"></div><div class="part-mark">04</div><h3>Protective enclosure</h3><p>Housing that represents the protective outer case for the simulated cell and electronic assembly.</p><span class="defect"><strong>Example QC findings:</strong> micro-crack along casing seam; dimensions out of tolerance.</span></article>
         </div>
       </section>
 

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-labelledby="title desc">
+  <title id="title">Protective power-bank enclosure</title>
+  <desc id="desc">Rounded rectangular enclosure with a status display and charging port.</desc>
+  <ellipse cx="120" cy="111" rx="77" ry="10" fill="#171a20" opacity=".1"/>
+  <rect x="44" y="36" width="152" height="64" rx="20" fill="#f7f7f8" stroke="#aeb2b8" stroke-width="3"/>
+  <path d="M61 48v40" stroke="#fff" stroke-linecap="round" stroke-width="6"/>
+  <rect x="157" y="55" width="22" height="9" rx="4.5" fill="#171a20"/>
+  <circle cx="177" cy="79" r="4" fill="#e82127"/>
+  <rect x="81" y="59" width="48" height="16" rx="8" fill="#e7e9eb"/>
+  <path d="M88 67h12m5 0h15" stroke="#287a51" stroke-linecap="round" stroke-width="3"/>
+</svg>

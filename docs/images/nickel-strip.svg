@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-labelledby="title desc">
+  <title id="title">Nickel interconnect strip</title>
+  <desc id="desc">Metallic strip with four rounded weld tabs and circular spot-weld marks.</desc>
+  <ellipse cx="120" cy="111" rx="76" ry="10" fill="#171a20" opacity=".1"/>
+  <path d="M45 51h42V39h24v12h34V39h24v12h26v38h-26v12h-24V89h-34v12H87V89H45z" fill="#bdc3ca" stroke="#707981" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M54 61h130" stroke="#f8fafb" stroke-linecap="round" stroke-width="5" opacity=".8"/>
+  <g fill="#e82127" stroke="#8f171d" stroke-width="2">
+    <circle cx="66" cy="70" r="5"/>
+    <circle cx="103" cy="70" r="5"/>
+    <circle cx="153" cy="70" r="5"/>
+    <circle cx="181" cy="70" r="5"/>
+  </g>
+</svg>
