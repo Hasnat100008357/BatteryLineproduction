@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore every stage of a simulated lithium-ion power bank production line: component inspection, assembly, thermal safety, HMI, InfluxDB, Grafana, and maintenance.">
-  <meta name="theme-color" content="#e82127">
+  <meta name="theme-color" content="#f5f5f7">
   <title>Inside the Battery Line | Applied Mechatronics</title>
   <style>
     :root {
@@ -174,6 +174,106 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *:before, *:after { transition-duration: .01ms !important; }
+    }
+    :root {
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --paper: #f5f5f7;
+      --line: #e5e5e7;
+      --soft-red: #fff3f3;
+      --radius: 20px;
+      --shadow: 0 8px 30px rgba(0,0,0,.045);
+      --shadow-hover: 0 14px 38px rgba(0,0,0,.085);
+    }
+    html { scroll-padding-top: 76px; }
+    body { background: #fff; color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.55; }
+    .topline { height: 2px; background: var(--red); }
+    header { border-bottom-color: rgba(0,0,0,.08); background: rgba(255,255,255,.82); box-shadow: none; backdrop-filter: saturate(180%) blur(20px); }
+    .nav { max-width: 1240px; min-height: 54px; }
+    .brand { gap: 9px; font-size: 12px; font-weight: 700; letter-spacing: .025em; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 50%; box-shadow: none; }
+    nav { gap: clamp(12px, 1.7vw, 23px); }
+    nav a { color: #424245; font-size: 11px; font-weight: 500; }
+    nav a:after { display: none; }
+    nav a:hover { color: var(--red-dark); }
+    .hero { background: #fff; color: var(--ink); }
+    .hero:after { display: none; }
+    .hero-inner { max-width: 1240px; padding: 82px 32px 76px; }
+    .hero-layout { grid-template-columns: minmax(0, 1fr); gap: 0; text-align: center; }
+    .hero-layout > div { display: flex; flex-direction: column; align-items: center; }
+    .hero .eyebrow { color: var(--red-dark); }
+    .eyebrow, .kicker { font-size: 11px; font-weight: 650; letter-spacing: .08em; }
+    h1 { max-width: 940px; margin: 18px 0 20px; font-size: clamp(52px, 7.6vw, 94px); line-height: .99; letter-spacing: -.065em; }
+    .hero-copy { max-width: 780px; color: #515154; font-size: clamp(17px, 1.7vw, 21px); line-height: 1.48; }
+    .hero-actions { justify-content: center; gap: 12px; margin-top: 26px; }
+    .button { min-height: 44px; padding: 0 21px; border-radius: 999px; background: var(--red); box-shadow: none; font-size: 14px; font-weight: 600; }
+    .button:hover { transform: none; background: var(--red-dark); box-shadow: none; }
+    .button.secondary { border-color: #d2d2d7; background: #fff; color: var(--red-dark); }
+    .button.secondary:hover { transform: none; border-color: var(--red-dark); background: #fff; color: var(--red-dark); }
+    .hero-note { margin-top: 18px; color: var(--muted); font-size: 12px; }
+    .hero-visual { width: 100%; max-width: 1080px; margin: 52px auto 0; padding: 12px; border: 1px solid #e8e8ed; border-radius: 24px; background: #f5f5f7; box-shadow: 0 24px 70px rgba(0,0,0,.09); text-align: left; }
+    .hero-visual img { border-radius: 14px; }
+    .image-caption { margin: 11px 6px 2px; color: var(--muted); font-size: 12px; }
+    .wrap { max-width: 1240px; }
+    .facts { gap: 12px; margin-top: 0; border: 0; background: transparent; }
+    .fact { min-height: 105px; padding: 22px 24px; border-radius: 16px; background: var(--paper); }
+    .fact strong { font-size: 26px; letter-spacing: -.04em; }
+    .fact span { font-size: 10px; font-weight: 600; letter-spacing: .045em; }
+    section { padding-top: 112px; }
+    .section-head { max-width: 800px; margin: 0 auto 34px; text-align: center; }
+    .section-head h2 { margin: 10px 0 12px; font-size: clamp(34px, 4.7vw, 56px); line-height: 1.04; letter-spacing: -.055em; }
+    .section-head p { color: #6e6e73; font-size: 17px; line-height: 1.55; }
+    .card { border-color: rgba(0,0,0,.07); border-radius: 20px; box-shadow: var(--shadow); }
+    .part, .stage, .detail-card, .asset, .metric, .command, .limit { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .part:hover, .stage:hover, .detail-card:hover, .asset:hover, .metric:hover, .command:hover, .limit:hover { transform: translateY(-2px); border-color: rgba(232,33,39,.2); box-shadow: var(--shadow-hover); }
+    .flow-card, .diagram { padding: 26px; }
+    .flow-step { border-radius: 12px; }
+    .stage { min-height: 180px; padding-top: 25px; padding-bottom: 24px; }
+    .stage:before { top: 24px; width: 36px; height: 36px; background: #fff0f0; color: var(--red-dark); }
+    .stage h3, .detail-card h3 { font-size: 19px; letter-spacing: -.025em; }
+    .stage p, .detail-card p { font-size: 14px; line-height: 1.55; }
+    .stage .meta { font-size: 12px; font-weight: 650; }
+    .parts { gap: 16px; }
+    .part { padding: 21px; }
+    .part-image { border-radius: 14px; }
+    .part h3 { font-size: 18px; letter-spacing: -.025em; }
+    .part p, .part .defect { font-size: 13px; line-height: 1.5; }
+    .part-mark { background: #fff0f0; }
+    .detail-card { padding: 27px; }
+    .badge { border-radius: 999px; background: #f5f5f7; }
+    .callout { border: 0; border-left: 3px solid var(--red); border-radius: 0 12px 12px 0; background: #fff5f5; color: #4a2528; }
+    .safety { border-radius: 22px; }
+    .safety-main { background: #1d1d1f; }
+    .temperature { border-radius: 12px; }
+    th { background: #f5f5f7; }
+    .arch-box, .telemetry-item { border-radius: 12px; }
+    .metric, .asset, .command, .limit { padding: 22px; }
+    .asset .interval { border-radius: 999px; background: #f5f5f7; }
+    .command code { color: var(--red-dark); }
+    footer { border-top-color: var(--line); }
+    @media (max-width: 900px) {
+      .hero-inner { padding: 72px 24px 64px; }
+      .hero-layout { grid-template-columns: minmax(0, 1fr); }
+      .hero-visual { margin-top: 42px; }
+      section { padding-top: 88px; }
+    }
+    @media (max-width: 700px) {
+      .hero-inner { padding: 58px 18px 48px; }
+      .hero-actions { width: 100%; }
+      .hero-actions .button { min-height: 46px; }
+      .hero-visual { margin-top: 34px; padding: 8px; border-radius: 18px; }
+      .hero-visual img { border-radius: 11px; }
+      .wrap { padding: 0 18px; }
+      section { padding-top: 74px; }
+      .section-head { margin-bottom: 25px; }
+      .section-head p { font-size: 15px; }
+      .facts { gap: 8px; }
+      .fact { min-height: 92px; padding: 16px; border-radius: 13px; }
+      .fact strong { font-size: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .part, .stage, .detail-card, .asset, .metric, .command, .limit { transition: none; }
+      .part:hover, .stage:hover, .detail-card:hover, .asset:hover, .metric:hover, .command:hover, .limit:hover { transform: none; }
     }
   </style>
 </head>
