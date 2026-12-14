@@ -19,50 +19,55 @@
       --soft-red: #fff0f0;
       --green: #287a51;
       --amber: #926000;
-      --radius: 8px;
-      --shadow: 0 12px 35px rgba(23, 26, 32, .06);
+      --radius: 12px;
+      --shadow: 0 14px 38px rgba(23, 26, 32, .075);
+      --shadow-hover: 0 22px 48px rgba(23, 26, 32, .13);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; scroll-padding-top: 85px; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.65; }
+    body { margin: 0; background: linear-gradient(180deg, #fff 0, var(--paper) 760px); color: var(--ink); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.65; }
     a { color: var(--red-dark); }
     a:focus-visible, button:focus-visible { outline: 3px solid #ff8a8e; outline-offset: 3px; }
-    .topline { height: 5px; background: var(--red); }
-    header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(12px); }
+    .topline { height: 4px; background: linear-gradient(90deg, var(--red), #ff777b 55%, var(--red)); }
+    header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid rgba(225,227,229,.8); background: rgba(255,255,255,.92); box-shadow: 0 5px 22px rgba(23,26,32,.035); backdrop-filter: blur(16px); }
     .nav { max-width: 1180px; min-height: 66px; margin: auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 850; letter-spacing: .08em; }
-    .brand-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 4px; background: var(--red); color: white; font-size: 16px; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: linear-gradient(145deg, #f33b40, var(--red-dark)); box-shadow: 0 5px 12px rgba(232,33,39,.2); color: white; font-size: 16px; }
     nav { display: flex; align-items: center; gap: 19px; }
-    nav a { color: #454b51; text-decoration: none; font-size: 12px; font-weight: 700; }
+    nav a { position: relative; padding: 8px 0; color: #454b51; text-decoration: none; font-size: 12px; font-weight: 700; }
+    nav a:after { position: absolute; right: 0; bottom: 3px; left: 0; height: 2px; transform: scaleX(0); transform-origin: left; border-radius: 2px; background: var(--red); content: ""; transition: transform .18s ease; }
+    nav a:hover:after { transform: scaleX(1); }
     nav a:hover { color: var(--red); }
-    .hero { overflow: hidden; position: relative; background: #171a20; color: white; }
+    .hero { overflow: hidden; position: relative; background: radial-gradient(ellipse at 83% 18%, rgba(232,33,39,.19), transparent 34%), linear-gradient(125deg, #171a20 10%, #20232a 100%); color: white; }
     .hero:after { position: absolute; top: -220px; right: -120px; width: 610px; height: 610px; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; box-shadow: 0 0 0 50px rgba(255,255,255,.025), 0 0 0 100px rgba(255,255,255,.02); content: ""; pointer-events: none; }
-    .hero-inner { position: relative; z-index: 1; max-width: 1180px; margin: auto; padding: 84px 24px 70px; }
-    .hero-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 34px; }
-    .hero-visual { margin: 0; padding: 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; background: rgba(255,255,255,.04); }
-    .hero-visual img { display: block; width: 100%; height: auto; border-radius: 4px; }
+    .hero-inner { position: relative; z-index: 1; max-width: 1320px; margin: auto; padding: 76px 32px 64px; }
+    .hero-layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: clamp(24px, 4vw, 58px); }
+    .hero-visual { margin: 0; padding: 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 15px; background: rgba(255,255,255,.075); box-shadow: 0 25px 65px rgba(0,0,0,.24); }
+    .hero-visual img { display: block; width: 100%; height: auto; border-radius: 8px; }
     .image-caption { margin: 9px 3px 0; color: #b7bbc1; font-size: 11px; }
     .eyebrow, .kicker { color: var(--red); font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
     .hero .eyebrow { color: #ff777b; }
-    h1 { max-width: 850px; margin: 15px 0 20px; font-size: clamp(42px, 7vw, 76px); line-height: .99; letter-spacing: -.055em; }
-    .hero-copy { max-width: 720px; margin: 0; color: #d3d5d8; font-size: 18px; }
+    h1 { max-width: 700px; margin: 15px 0 20px; font-size: clamp(40px, 5.2vw, 68px); line-height: .99; letter-spacing: -.055em; }
+    .hero-copy { max-width: 620px; margin: 0; color: #d3d5d8; font-size: clamp(15px, 1.35vw, 18px); }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .button { display: inline-flex; min-height: 43px; align-items: center; justify-content: center; padding: 0 17px; border: 1px solid transparent; border-radius: 4px; background: var(--red); color: white; text-decoration: none; font-size: 12px; font-weight: 800; }
-    .button:hover { background: #f2383e; color: white; }
-    .button.secondary { border-color: #60636a; background: transparent; color: white; }
-    .button.secondary:hover { border-color: white; }
+    .button { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; padding: 0 19px; border: 1px solid transparent; border-radius: 7px; background: linear-gradient(135deg, #f2383e, var(--red-dark)); box-shadow: 0 8px 20px rgba(232,33,39,.22); color: white; text-decoration: none; font-size: 12px; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); background: #f2383e; box-shadow: 0 12px 26px rgba(232,33,39,.28); color: white; }
+    .button.secondary { border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.04); box-shadow: none; color: white; }
+    .button.secondary:hover { transform: translateY(-2px); border-color: white; background: rgba(255,255,255,.1); }
     .hero-note { margin: 25px 0 0; color: #aeb2b8; font-size: 12px; }
-    .wrap { max-width: 1180px; margin: auto; padding: 0 24px; }
+    .wrap { max-width: 1320px; margin: auto; padding: 0 32px; }
     .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: -1px; border: 1px solid var(--line); background: var(--line); }
-    .fact { min-height: 91px; padding: 18px 20px; background: white; }
-    .fact strong { display: block; font-size: 21px; line-height: 1.1; }
-    .fact span { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
-    section { padding: 76px 0 0; }
+    .fact { min-height: 98px; padding: 21px 23px; background: rgba(255,255,255,.96); }
+    .fact strong { display: block; color: var(--ink); font-size: 24px; line-height: 1.1; letter-spacing: -.03em; }
+    .fact span { display: block; margin-top: 7px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    section { padding: 86px 0 0; }
     .section-head { max-width: 790px; margin-bottom: 25px; }
     .section-head h2 { margin: 7px 0 9px; font-size: clamp(29px, 4vw, 43px); line-height: 1.1; letter-spacing: -.035em; }
     .section-head p { margin: 0; color: var(--muted); font-size: 16px; }
-    .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); }
-    .flow-card { overflow-x: auto; padding: 20px; }
+    .card { border: 1px solid rgba(225,227,229,.9); border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); }
+    .part, .stage, .detail-card, .asset, .metric, .command, .limit { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .part:hover, .stage:hover, .detail-card:hover, .asset:hover, .metric:hover, .command:hover, .limit:hover { transform: translateY(-3px); border-color: #f0b4b6; box-shadow: var(--shadow-hover); }
+    .flow-card { overflow-x: auto; padding: 22px; }
     .flow { display: flex; min-width: 850px; align-items: stretch; gap: 9px; }
     .flow-step { display: flex; min-width: 105px; flex: 1; flex-direction: column; justify-content: center; padding: 13px 10px; border: 1px solid var(--line); border-radius: 5px; background: #fff; text-align: center; }
     .flow-step strong { font-size: 11px; line-height: 1.3; }
@@ -77,8 +82,8 @@
     .stage p, .detail-card p { margin: 0; color: var(--muted); font-size: 13px; }
     .stage .meta { display: block; margin-top: 10px; color: var(--red-dark); font-size: 11px; font-weight: 800; }
     .parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
-    .part { min-height: 215px; padding: 20px; }
-    .part-image { display: grid; height: 108px; margin: -4px 0 15px; place-items: center; border-radius: 5px; background: #f7f7f8; }
+    .part { min-height: 100%; padding: 19px; }
+    .part-image { display: grid; height: 138px; margin: -3px -3px 17px; place-items: center; overflow: hidden; border: 1px solid #f0f0f1; border-radius: 9px; background: radial-gradient(circle at 50% 40%, #fff 0, #f4f4f5 100%); }
     .part-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .part-mark { display: grid; width: 38px; height: 38px; margin-bottom: 17px; place-items: center; border-radius: 5px; background: var(--soft-red); color: var(--red-dark); font-size: 12px; font-weight: 900; }
     .part h3 { margin: 0 0 7px; font-size: 16px; }
@@ -142,26 +147,34 @@
     footer { margin-top: 75px; padding: 30px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
     .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 15px; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
-    @media (max-width: 850px) {
+    @media (max-width: 900px) {
+      .hero-inner { padding: 66px 24px 54px; }
+      .hero-layout { gap: 22px; }
+      h1 { font-size: clamp(38px, 5.4vw, 52px); }
+      .hero-copy { font-size: 15px; }
       nav { gap: 11px; } nav a { font-size: 11px; }
       .parts, .metrics { grid-template-columns: repeat(2, 1fr); }
       .assets { grid-template-columns: 1fr; }
       .telemetry { grid-template-columns: repeat(2, 1fr); }
-      .hero-layout { grid-template-columns: 1fr; gap: 24px; }
-      .hero-visual { max-width: 680px; }
     }
-    @media (max-width: 620px) {
+    @media (max-width: 700px) {
       .nav { min-height: 58px; padding: 0 16px; } nav { display: none; }
       .hero-inner { padding: 62px 20px 54px; }
       .wrap { padding: 0 18px; } section { padding-top: 58px; }
-      .hero-layout { gap: 27px; }
+      .hero-layout { grid-template-columns: 1fr; gap: 26px; }
+      h1 { font-size: clamp(42px, 11vw, 64px); }
+      .hero-copy { font-size: 16px; }
+      .hero-visual { max-width: 680px; }
       .facts { grid-template-columns: repeat(2, 1fr); }
       .steps, .parts, .two-col, .safety, .metrics, .commands, .limits { grid-template-columns: 1fr; }
       .stage { min-height: 0; }
       .safety-values { flex-direction: column; }
       .telemetry { grid-template-columns: 1fr 1fr; }
     }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *:before, *:after { transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -270,10 +283,10 @@
           <p>The software models traceable component types and plausible inspection outcomes. It does not contain detailed electrical, mechanical, or dimensional design specifications for a real product.</p>
         </div>
         <div class="parts">
-          <article class="card part"><div class="part-image"><img src="images/cell.svg" alt="Illustration of a cylindrical 18650 lithium-ion cell" width="180" height="108" loading="lazy"></div><div class="part-mark">01</div><h3>18650 cell</h3><p>Rechargeable cylindrical lithium-ion cell forming the energy-storage element in the simulated product.</p><span class="defect"><strong>Example QC findings:</strong> open-circuit voltage below 3.50 V; internal resistance above 45 mΩ.</span></article>
-          <article class="card part"><div class="part-image"><img src="images/nickel-strip.svg" alt="Illustration of a nickel interconnect strip with weld tabs" width="180" height="108" loading="lazy"></div><div class="part-mark">02</div><h3>Nickel interconnect</h3><p>Simulated conductive strip used to connect the cell to the rest of the assembly through spot-welded joints.</p><span class="defect"><strong>Example QC findings:</strong> surface oxidation; strip width out of tolerance.</span></article>
-          <article class="card part"><div class="part-image"><img src="images/bms.svg" alt="Illustration of a battery-management circuit board" width="180" height="108" loading="lazy"></div><div class="part-mark">03</div><h3>Battery-management PCB</h3><p>The BMS represents protection and monitoring electronics in the modeled power-bank assembly.</p><span class="defect"><strong>Example QC findings:</strong> overcurrent protection test failure; solder bridge detected.</span></article>
-          <article class="card part"><div class="part-image"><img src="images/enclosure.svg" alt="Illustration of a protective power-bank enclosure" width="180" height="108" loading="lazy"></div><div class="part-mark">04</div><h3>Protective enclosure</h3><p>Housing that represents the protective outer case for the simulated cell and electronic assembly.</p><span class="defect"><strong>Example QC findings:</strong> micro-crack along casing seam; dimensions out of tolerance.</span></article>
+          <article class="card part"><div class="part-image"><img src="images/cell.svg" alt="Illustration of a cylindrical 18650 lithium-ion cell" width="180" height="108" decoding="async"></div><div class="part-mark">01</div><h3>18650 cell</h3><p>Rechargeable cylindrical lithium-ion cell forming the energy-storage element in the simulated product.</p><span class="defect"><strong>Example QC findings:</strong> open-circuit voltage below 3.50 V; internal resistance above 45 mΩ.</span></article>
+          <article class="card part"><div class="part-image"><img src="images/nickel-strip.svg" alt="Illustration of a nickel interconnect strip with weld tabs" width="180" height="108" decoding="async"></div><div class="part-mark">02</div><h3>Nickel interconnect</h3><p>Simulated conductive strip used to connect the cell to the rest of the assembly through spot-welded joints.</p><span class="defect"><strong>Example QC findings:</strong> surface oxidation; strip width out of tolerance.</span></article>
+          <article class="card part"><div class="part-image"><img src="images/bms.svg" alt="Illustration of a battery-management circuit board" width="180" height="108" decoding="async"></div><div class="part-mark">03</div><h3>Battery-management PCB</h3><p>The BMS represents protection and monitoring electronics in the modeled power-bank assembly.</p><span class="defect"><strong>Example QC findings:</strong> overcurrent protection test failure; solder bridge detected.</span></article>
+          <article class="card part"><div class="part-image"><img src="images/enclosure.svg" alt="Illustration of a protective power-bank enclosure" width="180" height="108" decoding="async"></div><div class="part-mark">04</div><h3>Protective enclosure</h3><p>Housing that represents the protective outer case for the simulated cell and electronic assembly.</p><span class="defect"><strong>Example QC findings:</strong> micro-crack along casing seam; dimensions out of tolerance.</span></article>
         </div>
       </section>
 
