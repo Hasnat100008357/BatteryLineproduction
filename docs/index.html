@@ -33,11 +33,22 @@
     .nav { max-width: 1180px; min-height: 66px; margin: auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 850; letter-spacing: .08em; }
     .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: linear-gradient(145deg, #f33b40, var(--red-dark)); box-shadow: 0 5px 12px rgba(232,33,39,.2); color: white; font-size: 16px; }
-    nav { display: flex; align-items: center; gap: 19px; }
-    nav a { position: relative; padding: 8px 0; color: #454b51; text-decoration: none; font-size: 12px; font-weight: 700; }
-    nav a:after { position: absolute; right: 0; bottom: 3px; left: 0; height: 2px; transform: scaleX(0); transform-origin: left; border-radius: 2px; background: var(--red); content: ""; transition: transform .18s ease; }
-    nav a:hover:after { transform: scaleX(1); }
-    nav a:hover { color: var(--red); }
+    .nav-menu { position: relative; }
+    .nav-menu summary { display: inline-flex; min-height: 42px; align-items: center; gap: 10px; padding: 0 15px; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--ink); cursor: pointer; font-size: 12px; font-weight: 800; list-style: none; transition: border-color .18s ease, box-shadow .18s ease; }
+    .nav-menu summary::-webkit-details-marker { display: none; }
+    .nav-menu summary:hover, .nav-menu[open] summary { border-color: #efb3b5; box-shadow: 0 5px 16px rgba(23,26,32,.08); }
+    .menu-icon { display: grid; width: 15px; gap: 3px; }
+    .menu-icon span { display: block; height: 2px; border-radius: 2px; background: var(--red-dark); transition: transform .18s ease; }
+    .nav-menu[open] .menu-icon span:first-child { transform: translateY(2.5px) rotate(45deg); }
+    .nav-menu[open] .menu-icon span:last-child { transform: translateY(-2.5px) rotate(-45deg); }
+    .menu-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 6; width: min(320px, calc(100vw - 28px)); padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.98); box-shadow: 0 18px 48px rgba(23,26,32,.16); }
+    .menu-heading { margin: 2px 8px 8px; color: var(--muted); font-size: 10px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .menu-panel nav { display: grid; gap: 2px; }
+    .menu-panel nav a { display: flex; align-items: center; min-height: 40px; padding: 8px 10px; border-radius: 7px; color: #454b51; text-decoration: none; font-size: 13px; font-weight: 700; }
+    .menu-panel nav a:hover, .menu-panel nav a:focus-visible { background: var(--soft-red); color: var(--red-dark); }
+    .menu-quick-links { display: flex; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .menu-quick-links a { flex: 1; padding: 9px 7px; border-radius: 7px; background: #f5f5f7; color: var(--ink); text-align: center; text-decoration: none; font-size: 11px; font-weight: 800; }
+    .menu-quick-links a:hover { background: var(--soft-red); color: var(--red-dark); }
     .hero { overflow: hidden; position: relative; background: radial-gradient(ellipse at 83% 18%, rgba(232,33,39,.19), transparent 34%), linear-gradient(125deg, #171a20 10%, #20232a 100%); color: white; }
     .hero:after { position: absolute; top: -220px; right: -120px; width: 610px; height: 610px; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; box-shadow: 0 0 0 50px rgba(255,255,255,.025), 0 0 0 100px rgba(255,255,255,.02); content: ""; pointer-events: none; }
     .hero-inner { position: relative; z-index: 1; max-width: 1320px; margin: auto; padding: 76px 32px 64px; }
@@ -282,15 +293,29 @@
   <header>
     <div class="nav">
       <a class="brand" href="#top"><span class="brand-mark">A</span><span>BATTERY LINE / A</span></a>
-      <nav aria-label="Page sections">
-        <a href="#process">Process</a>
-        <a href="#components">Components</a>
-        <a href="#quality">Quality</a>
-        <a href="#safety">Safety &amp; HMI</a>
-        <a href="#data">Data</a>
-        <a href="#maintenance">Maintenance</a>
-        <a href="#run">Run it</a>
-      </nav>
+      <details class="nav-menu">
+        <summary aria-controls="page-menu">
+          <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
+          <span>Menu</span>
+        </summary>
+        <div class="menu-panel" id="page-menu">
+          <p class="menu-heading">Jump to a section</p>
+          <nav aria-label="Page sections">
+            <a href="#process">01 &nbsp; Production process</a>
+            <a href="#components">02 &nbsp; Components</a>
+            <a href="#quality">03 &nbsp; Quality control</a>
+            <a href="#safety">04 &nbsp; Safety and HMI</a>
+            <a href="#data">05 &nbsp; Data and Grafana</a>
+            <a href="#maintenance">06 &nbsp; Maintenance</a>
+            <a href="#run">07 &nbsp; Run the project</a>
+            <a href="#limits">08 &nbsp; Scope</a>
+          </nav>
+          <div class="menu-quick-links">
+            <a href="100008357_Saeed_AP.pdf">Project report</a>
+            <a href="https://github.com/Hasnat100008357/BatteryLineproduction">GitHub</a>
+          </div>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -559,5 +584,14 @@
       </footer>
     </div>
   </main>
+  <script>
+    const pageMenu = document.querySelector(".nav-menu");
+    document.addEventListener("click", event => {
+      if (!pageMenu.contains(event.target)) pageMenu.open = false;
+    });
+    pageMenu.querySelectorAll('.menu-panel a[href^="#"]').forEach(link => {
+      link.addEventListener("click", () => { pageMenu.open = false; });
+    });
+  </script>
 </body>
 </html>
