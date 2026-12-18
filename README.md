@@ -11,7 +11,7 @@ The project models a small production line that assembles a simulated lithium-io
 | Resource | Link |
 |---|---|
 | Project website | [Inside the Battery Line](https://hasnat100008357.github.io/BatteryLineproduction/) |
-| Full implementation report (15 pages) | [Download the PDF](https://hasnat100008357.github.io/BatteryLineproduction/100008357_Saeed_AP.pdf) |
+| Full implementation report (10 pages) | [Download the PDF](https://hasnat100008357.github.io/BatteryLineproduction/100008357_Saeed_AP.pdf) |
 | Source repository | [Hasnat100008357/BatteryLineproduction](https://github.com/Hasnat100008357/BatteryLineproduction) |
 | Local Grafana dashboard | [Open on `localhost:3000`](http://localhost:3000/d/battery-line/lithium-ion-power-bank-line) — available when the local services are running |
 
